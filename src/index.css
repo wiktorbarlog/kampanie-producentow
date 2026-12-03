@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+/* Makieta lo-fi (etap 1): domyślna paleta Tailwind, bez design systemu. */
+html {
+  color-scheme: light;
+}
+body {
+  @apply bg-white text-neutral-900 antialiased;
+}

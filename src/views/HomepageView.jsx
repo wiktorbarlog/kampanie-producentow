@@ -1,0 +1,184 @@
+import { useState } from 'react'
+import { Segmented } from '@/components/Segmented'
+import { Box, Button, PageTitle, PromotionTag, inputClass } from '@/components/ui-lofi'
+import { TOP3_CLASSES, TOP3_SEASONS } from '@/config/variant'
+import { activeOn, campaignById, laneKey, modelById, placementLabel, producerById } from '@/lib/data'
+import { addDays, formatDate, formatShortDate, todayIso } from '@/lib/format'
+
+function Pad({ position, items, compact = false }) {
+  if (items.length === 0 && compact) {
+    return (
+      <button type="button" aria-label={`Pozycja ${position}: wolna, przypisz`} className="min-h-20 rounded-lg border border-dashed border-neutral-400 bg-neutral-50 p-2 text-left text-xs text-neutral-500">
+        P{position}
+        <span className="block">Wolne</span>
+      </button>
+    )
+  }
+  if (items.length === 0) {
+    return (
+      <div className={`flex flex-col items-start justify-between gap-2 rounded-lg border border-dashed border-neutral-400 bg-neutral-50 p-3 ${compact ? 'min-h-20' : 'min-h-28'}`}>
+        <span className="text-xs text-neutral-500">P{position} · Wolne</span>
+        <Button variant="outline" className="py-1">Przypisz</Button>
+      </div>
+    )
+  }
+  const conflict = items.length > 1
+  const p = items[0]
+  const c = campaignById[p.campaignId]
+  const draft = c.status === 'Szkic' || c.status === 'Do akceptacji'
+  return (
+    <a
+      href={`#media-plany/${p.campaignId}`}
+      aria-label={`Pozycja ${position}: ${items.map((x) => producerById[x.producerId].name).join(', ')}`}
+      className={`flex min-w-0 flex-col items-start gap-1 rounded-lg border p-3 text-left ${compact ? 'min-h-20' : 'min-h-28'} ${conflict ? 'border-2 border-neutral-900 bg-neutral-200' : draft ? 'border-dashed border-neutral-600' : 'border-neutral-300 bg-white'}`}
+    >
+      <span className="text-xs text-neutral-500">P{position}{conflict && ' · Kolizja'}</span>
+      <strong className="max-w-full truncate text-sm font-semibold">{items.map((x) => producerById[x.producerId].name).join(' / ')}</strong>
+      {!compact && (
+        <>
+          <span className="max-w-full truncate text-xs text-neutral-600">{p.modelId ? modelById[p.modelId].name : c.name}</span>
+          <span className="text-xs tabular-nums text-neutral-600">{formatShortDate(p.start)}–{formatShortDate(p.end)}</span>
+          <PromotionTag promotion={c.promotion} />
+        </>
+      )}
+    </a>
+  )
+}
+
+function Section({ title, count, capacity, children, action }) {
+  return (
+    <Box title={title} aside={<span className="text-sm tabular-nums text-neutral-600">{count}/{capacity}{count >= capacity ? ' · brak wolnych pozycji' : ''}</span>}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
+        {children}
+        {action}
+      </div>
+    </Box>
+  )
+}
+
+export function HomepageView() {
+  const [date, setDate] = useState(todayIso())
+  const [capacity, setCapacity] = useState({ new: 8, value: 8 })
+  const [top3Class, setTop3Class] = useState('Premium')
+  const [top3Season, setTop3Season] = useState('Zimowe')
+  const active = activeOn(date)
+
+  const at = (formatId, position, extra = {}) =>
+    active.filter((p) => p.formatId === formatId && p.position === position && Object.entries(extra).every(([k, v]) => p[k] === v))
+  const occupied = (formatId, extra = {}) =>
+    new Set(active.filter((p) => p.formatId === formatId && p.position != null && Object.entries(extra).every(([k, v]) => p[k] === v)).map(laneKey)).size
+
+  const carousel = (formatId, title, cap, extendable) => (
+    <Section
+      title={title}
+      count={occupied(formatId)}
+      capacity={cap}
+      action={
+        extendable ? (
+          <button type="button" onClick={() => setCapacity((c) => ({ ...c, [formatId]: c[formatId] + 1 }))} className="min-h-28 rounded-lg border border-dashed border-neutral-400 text-sm text-neutral-700">
+            + Dodaj pozycję
+          </button>
+        ) : (
+          <button type="button" disabled title="Branding ma maksymalnie 8 pozycji." className="min-h-28 cursor-not-allowed rounded-lg border border-dashed border-neutral-300 text-sm text-neutral-400">
+            + Dodaj pozycję
+            <span className="block text-xs">maks. 8 pozycji</span>
+          </button>
+        )
+      }
+    >
+      {Array.from({ length: cap }, (_, i) => (
+        <Pad key={i} position={i + 1} items={at(formatId, i + 1)} />
+      ))}
+    </Section>
+  )
+
+  const badges = active.filter((p) => p.formatId === 'badge')
+  const unplaced = active.filter((p) => p.formatId !== 'badge' && p.position == null)
+
+  return (
+    <>
+      <PageTitle title="Strona główna">
+        <div className="flex items-center gap-2">
+          <Button variant="outline" aria-label="Poprzedni dzień" onClick={() => setDate(addDays(date, -1))}>←</Button>
+          <input type="date" aria-label="Dzień" className={`${inputClass} w-auto`} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+          <Button variant="outline" aria-label="Następny dzień" onClick={() => setDate(addDays(date, 1))}>→</Button>
+          <Button variant="ghost" onClick={() => setDate(todayIso())}>Dziś</Button>
+        </div>
+      </PageTitle>
+      <p className="-mt-4 mb-6 text-sm text-neutral-600">Stan strony głównej na {formatDate(date)}.</p>
+
+      <div className="grid gap-6">
+        {carousel('branding', 'Branding', 8, false)}
+        {carousel('new', 'Nowe', capacity.new, true)}
+        {carousel('value', 'Polecane modele: cena/jakość', capacity.value, true)}
+
+        <Box title="TOP 3" aside={<span className="text-sm text-neutral-600">9 rankingów × 3 pozycje</span>}>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-2 text-sm">
+              <thead>
+                <tr>
+                  <th className="w-28" />
+                  {TOP3_CLASSES.map((cls) => (
+                    <th key={cls} className="text-left font-medium">{cls}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {TOP3_SEASONS.map((season) => (
+                  <tr key={season}>
+                    <th className="text-left align-top font-medium">{season}</th>
+                    {TOP3_CLASSES.map((cls) => (
+                      <td key={cls} className="align-top">
+                        <div className="mb-1 text-xs tabular-nums text-neutral-500">{occupied('top3', { top3Class: cls, top3Season: season })}/3</div>
+                        <div className="grid grid-cols-3 gap-1">
+                          {[1, 2, 3].map((pos) => (
+                            <Pad key={pos} compact position={pos} items={at('top3', pos, { top3Class: cls, top3Season: season })} />
+                          ))}
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="grid gap-3 md:hidden">
+            <Segmented label="Klasa" options={TOP3_CLASSES.map((v) => ({ value: v, label: v }))} value={top3Class} onChange={setTop3Class} />
+            <Segmented label="Sezon" options={TOP3_SEASONS.map((v) => ({ value: v, label: v }))} value={top3Season} onChange={setTop3Season} />
+            <div className="text-xs tabular-nums text-neutral-500">{occupied('top3', { top3Class, top3Season })}/3</div>
+            <div className="grid gap-3">
+              {[1, 2, 3].map((pos) => (
+                <Pad key={pos} position={pos} items={at('top3', pos, { top3Class, top3Season })} />
+              ))}
+            </div>
+          </div>
+        </Box>
+
+        <Box title="Oznaczenia na listingu i karcie produktu" aside={<span className="text-sm text-neutral-600">{badges.length} kampanii</span>}>
+          <ul className="flex flex-wrap gap-2">
+            {badges.map((b) => (
+              <li key={b.id} className="rounded-full border border-neutral-300 px-3 py-1 text-sm">{producerById[b.producerId].name}</li>
+            ))}
+          </ul>
+        </Box>
+
+        <Box title="Do rozmieszczenia" aside={<span className="text-sm text-neutral-600">{unplaced.length}</span>}>
+          {unplaced.length === 0 ? (
+            <p className="text-sm text-neutral-600">Wszystkie rezerwacje w tym dniu mają pozycję.</p>
+          ) : (
+            <ul className="grid gap-2">
+              {unplaced.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-md border border-neutral-300 p-3 text-sm">
+                  <span className="mr-auto">
+                    <strong className="font-medium">{producerById[p.producerId].name}</strong> · {placementLabel(p)} · {formatShortDate(p.start)}–{formatShortDate(p.end)}
+                  </span>
+                  <Button variant="outline">Przypisz pozycję</Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Box>
+      </div>
+    </>
+  )
+}
