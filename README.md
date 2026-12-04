@@ -5,7 +5,7 @@ Aplikacja do planowania kampanii producentów na stronie głównej sklepu intern
 > Projekt końcowy kursu Product Lab AI. Wszyscy producenci, modele i kwoty w aplikacji są fikcyjne.
 
 ## Demo
-- Aplikacja: (link Vercel po pierwszym wdrożeniu)
+- Aplikacja: https://kampanie-producentow.vercel.app
 - Wideo: (wkrótce)
 
 ## Stan
