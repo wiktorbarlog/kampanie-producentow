@@ -1,6 +1,6 @@
 import { APP_NAME, NAV } from '@/config/variant'
 import { Segmented } from '@/components/Segmented'
-import { ROLES } from '@/config/variant'
+import { LOGO_SRC, ROLES } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 
 export function AppHeader({ route, year, onYearChange }) {
@@ -8,8 +8,8 @@ export function AppHeader({ route, year, onYearChange }) {
   return (
     <header className="sticky top-0 z-40 border-b border-neutral-300 bg-white">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-6">
-        <a href="#kalendarz" className="rounded-md border-2 border-neutral-900 px-3 py-1 text-sm font-semibold">
-          {APP_NAME}
+        <a href="#kalendarz" aria-label={`${APP_NAME}: strona startowa`} className="block rounded-md">
+          <img src={LOGO_SRC} alt="" className="h-8 w-auto" />
         </a>
         <nav aria-label="Widoki" className="order-last -mx-4 basis-full overflow-x-auto px-4 md:order-none md:mx-0 md:basis-auto md:px-0">
           <ul className="flex gap-1">

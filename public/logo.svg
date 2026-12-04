@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Warstwa_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="280 1125 2240 525">
+  <!-- Generator: Adobe Illustrator 31.0.0, SVG Export Plug-In . SVG Version: 2.1.5 Build 84)  -->
+  <defs>
+    <style>
+      .st0 {
+        font-family: HelveticaNeue-Bold, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        font-size: 425.03px;
+        font-weight: 700;
+      }
+
+      .st0, .st1 {
+        fill: #1d1d1b;
+      }
+    </style>
+  </defs>
+  <text class="st0" transform="translate(785.307 1546.7879)"><tspan x="0" y="0">example</tspan></text>
+  <path class="st1" d="M297.64,1457.34h384.75c-12.75,94.87-94.01,168.01-192.39,168.01S310.39,1552.21,297.64,1457.34Z"/>
+  <path class="st1" d="M682.39,1405.12h-384.75c12.75-94.87,94.01-168.01,192.36-168.01S669.64,1310.25,682.39,1405.12Z"/>
+  <circle class="st1" cx="682.22" cy="1208.05" r="53.86"/>
+</svg>

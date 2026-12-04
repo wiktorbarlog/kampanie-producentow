@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, Field, inputClass } from '@/components/ui-lofi'
-import { APP_NAME, ROLES, SHOW_DEMO_ACCOUNTS } from '@/config/variant'
+import { APP_NAME, LOGO_SRC, ROLES, SHOW_DEMO_ACCOUNTS } from '@/config/variant'
 import { users } from '@/data/users'
 import { useAuth } from '@/lib/auth'
 
@@ -23,9 +23,7 @@ export function LoginView() {
   return (
     <main className="grid min-h-dvh place-items-center bg-neutral-100 px-4 py-10">
       <div className="w-full max-w-sm">
-        <p className="mb-6 text-center">
-          <span className="rounded-md border-2 border-neutral-900 bg-white px-3 py-1 text-sm font-semibold">{APP_NAME}</span>
-        </p>
+        <img src={LOGO_SRC} alt={APP_NAME} className="mx-auto mb-6 h-12 w-auto" />
         <form onSubmit={submit} noValidate className="grid gap-4 rounded-lg border border-neutral-300 bg-white p-6">
           <h1 className="text-xl font-semibold">Zaloguj się</h1>
           <Field label="E-mail">

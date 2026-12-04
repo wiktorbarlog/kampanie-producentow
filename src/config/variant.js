@@ -7,6 +7,9 @@ export const CURRENCY = import.meta.env.VITE_APP_CURRENCY || 'USD'
 
 export const APP_NAME = 'Kampanie producentów'
 
+// Logo w nagłówku i na ekranie logowania. Tymczasowy przykład, do podmiany na finalne logo.
+export const LOGO_SRC = '/logo.svg'
+
 // Formaty na stronie głównej w kolejności sekcji (04 §5.1).
 export const FORMATS = [
   { id: 'branding', label: 'Branding', capacity: 8, extendable: false },
