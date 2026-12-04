@@ -1,7 +1,10 @@
 import { APP_NAME, NAV } from '@/config/variant'
 import { Segmented } from '@/components/Segmented'
+import { ROLES } from '@/config/variant'
+import { useAuth } from '@/lib/auth'
 
 export function AppHeader({ route, year, onYearChange }) {
+  const { user, logout } = useAuth()
   return (
     <header className="sticky top-0 z-40 border-b border-neutral-300 bg-white">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-6">
@@ -23,8 +26,15 @@ export function AppHeader({ route, year, onYearChange }) {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-3">
           <Segmented label="Rok" options={[{ value: 2026, label: '2026' }, { value: 2027, label: '2027' }]} value={year} onChange={onYearChange} />
+          <span className="hidden text-right text-xs leading-tight sm:block">
+            <span className="block font-medium">{user.name}</span>
+            <span className="text-neutral-500">{ROLES[user.role].label}</span>
+          </span>
+          <button type="button" onClick={logout} aria-label={`Wyloguj: ${user.name}`} className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100">
+            Wyloguj
+          </button>
         </div>
       </div>
     </header>

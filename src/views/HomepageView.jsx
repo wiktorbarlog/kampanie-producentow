@@ -2,11 +2,21 @@ import { useState } from 'react'
 import { Segmented } from '@/components/Segmented'
 import { Box, Button, PageTitle, PromotionTag, inputClass } from '@/components/ui-lofi'
 import { TOP3_CLASSES, TOP3_SEASONS } from '@/config/variant'
+import { useAuth } from '@/lib/auth'
 import { activeOn, campaignById, laneKey, modelById, placementLabel, producerById } from '@/lib/data'
 import { addDays, formatDate, formatShortDate, todayIso } from '@/lib/format'
 
 function Pad({ position, items, compact = false }) {
+  const { canEdit } = useAuth()
   if (items.length === 0 && compact) {
+    if (!canEdit) {
+      return (
+        <div className="min-h-20 rounded-lg border border-dashed border-neutral-400 bg-neutral-50 p-2 text-xs text-neutral-500">
+          P{position}
+          <span className="block">Wolne</span>
+        </div>
+      )
+    }
     return (
       <button type="button" aria-label={`Pozycja ${position}: wolna, przypisz`} className="min-h-20 rounded-lg border border-dashed border-neutral-400 bg-neutral-50 p-2 text-left text-xs text-neutral-500">
         P{position}
@@ -18,7 +28,7 @@ function Pad({ position, items, compact = false }) {
     return (
       <div className={`flex flex-col items-start justify-between gap-2 rounded-lg border border-dashed border-neutral-400 bg-neutral-50 p-3 ${compact ? 'min-h-20' : 'min-h-28'}`}>
         <span className="text-xs text-neutral-500">P{position} · Wolne</span>
-        <Button variant="outline" className="py-1">Przypisz</Button>
+        {canEdit && <Button variant="outline" className="py-1">Przypisz</Button>}
       </div>
     )
   }
@@ -57,6 +67,7 @@ function Section({ title, count, capacity, children, action }) {
 }
 
 export function HomepageView() {
+  const { canEdit } = useAuth()
   const [date, setDate] = useState(todayIso())
   const [capacity, setCapacity] = useState({ new: 8, value: 8 })
   const [top3Class, setTop3Class] = useState('Premium')
@@ -74,7 +85,7 @@ export function HomepageView() {
       count={occupied(formatId)}
       capacity={cap}
       action={
-        extendable ? (
+        !canEdit ? null : extendable ? (
           <button type="button" onClick={() => setCapacity((c) => ({ ...c, [formatId]: c[formatId] + 1 }))} className="min-h-28 rounded-lg border border-dashed border-neutral-400 text-sm text-neutral-700">
             + Dodaj pozycję
           </button>
@@ -172,7 +183,7 @@ export function HomepageView() {
                   <span className="mr-auto">
                     <strong className="font-medium">{producerById[p.producerId].name}</strong> · {placementLabel(p)} · {formatShortDate(p.start)}–{formatShortDate(p.end)}
                   </span>
-                  <Button variant="outline">Przypisz pozycję</Button>
+                  {canEdit && <Button variant="outline">Przypisz pozycję</Button>}
                 </li>
               ))}
             </ul>

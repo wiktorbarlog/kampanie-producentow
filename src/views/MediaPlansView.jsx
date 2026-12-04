@@ -3,6 +3,7 @@ import { Drawer } from '@/components/Drawer'
 import { Box, Button, Field, PageTitle, PromotionTag, StatusTag, inputClass } from '@/components/ui-lofi'
 import { CAMPAIGN_STATUSES, PROMOTION_TYPES } from '@/config/variant'
 import { campaigns, placements, producers } from '@/data/mock'
+import { useAuth } from '@/lib/auth'
 import { placementLabel, producerById } from '@/lib/data'
 import { formatDate, formatMoney, formatShortDate } from '@/lib/format'
 
@@ -20,6 +21,7 @@ function Placeholder({ children }) {
 }
 
 function MediaPlanEditor({ campaign, onClose }) {
+  const { canEdit } = useAuth()
   const reservations = campaign ? placements.filter((p) => p.campaignId === campaign.id) : []
   return (
     <Drawer
@@ -27,7 +29,7 @@ function MediaPlanEditor({ campaign, onClose }) {
       title={campaign ? campaign.name : 'Nowy media plan'}
       onClose={onClose}
       footer={
-        <>
+        canEdit && <>
           <span className="mr-auto basis-full text-xs text-neutral-500 sm:basis-auto">{campaign ? 'Dane demonstracyjne' : 'Nowy media plan'}</span>
           {campaign && <Button variant="outline">Duplikuj do 2027</Button>}
           {campaign && <Button variant="outline">Usuń</Button>}
@@ -35,6 +37,7 @@ function MediaPlanEditor({ campaign, onClose }) {
         </>
       }
     >
+      <fieldset disabled={!canEdit} className="contents">
       <Section title="Dane podstawowe">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Producent">
@@ -95,17 +98,19 @@ function MediaPlanEditor({ campaign, onClose }) {
             ))}
           </ul>
         )}
-        <Button variant="outline" className="justify-self-start">+ Zarezerwuj format</Button>
+        {canEdit && <Button variant="outline" className="justify-self-start">+ Zarezerwuj format</Button>}
       </Section>
 
       <Section title="Sell-out">
         <Placeholder>Brak danych o wykorzystaniu. Dodaj pozycję, gdy przyjdzie raport z kodów lub sell-outu.</Placeholder>
       </Section>
+      </fieldset>
     </Drawer>
   )
 }
 
 export function MediaPlansView({ openId }) {
+  const { canEdit } = useAuth()
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(() => campaigns.find((c) => c.id === openId) ?? null)
   const close = () => {
@@ -119,7 +124,7 @@ export function MediaPlansView({ openId }) {
   return (
     <>
       <PageTitle title="Media plany">
-        <Button onClick={() => setEditing('new')}>Nowy media plan</Button>
+        {canEdit && <Button onClick={() => setEditing('new')}>Nowy media plan</Button>}
       </PageTitle>
       <div className="mb-6 max-w-sm">
         <input type="search" aria-label="Szukaj kampanii lub producenta" placeholder="Szukaj kampanii lub producenta" className={inputClass} value={query} onChange={(e) => setQuery(e.target.value)} />

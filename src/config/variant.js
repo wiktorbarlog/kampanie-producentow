@@ -48,4 +48,15 @@ export const NAV = [
   { id: 'media-plany', label: 'Media plany' },
   { id: 'producenci', label: 'Producenci' },
   { id: 'budzety', label: 'Budżety' },
+  { id: 'uzytkownicy', label: 'Użytkownicy' },
 ]
+
+// Role (03 §8). Podgląd: tylko odczyt, akcje ukryte, baner z informacją.
+export const ROLES = {
+  editor: { label: 'Edycja', hint: 'Może dodawać i zmieniać producentów, media plany, formaty i użytkowników.' },
+  viewer: { label: 'Podgląd', hint: 'Tylko odczyt. Nie widzi przycisków zapisu i dodawania.' },
+}
+
+// Konta demo są wypisane pod formularzem logowania tylko w wariancie kursowym.
+// W wersji na realnych danych (etap 9) logowanie przejmuje prawdziwa baza, a te dane znikają.
+export const SHOW_DEMO_ACCOUNTS = VARIANT === 'course'

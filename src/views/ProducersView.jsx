@@ -3,10 +3,12 @@ import { Drawer } from '@/components/Drawer'
 import { Button, Field, PageTitle, inputClass } from '@/components/ui-lofi'
 import { TOP3_CLASSES } from '@/config/variant'
 import { campaigns, models, producers } from '@/data/mock'
+import { useAuth } from '@/lib/auth'
 import { producerById } from '@/lib/data'
 
 export function ProducersView() {
   const [query, setQuery] = useState('')
+  const { canEdit } = useAuth()
   const [adding, setAdding] = useState(false)
   const q = query.trim().toLowerCase()
   const list = producers
@@ -16,7 +18,7 @@ export function ProducersView() {
   return (
     <>
       <PageTitle title="Producenci">
-        <Button onClick={() => setAdding(true)}>Dodaj producenta</Button>
+        {canEdit && <Button onClick={() => setAdding(true)}>Dodaj producenta</Button>}
       </PageTitle>
       <div className="mb-6 max-w-sm">
         <input type="search" aria-label="Szukaj producenta" placeholder="Szukaj producenta" className={inputClass} value={query} onChange={(e) => setQuery(e.target.value)} />
