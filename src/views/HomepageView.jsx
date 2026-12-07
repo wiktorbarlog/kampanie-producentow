@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
-import { ProducerDot } from '@/components/ProducerDot'
+import { producerFill } from '@/components/ProducerChip'
 import { Segmented } from '@/components/Segmented'
 import { SlotDialog } from '@/components/SlotDialog'
 import { Button } from '@/components/ui/button'
@@ -159,8 +159,7 @@ export function HomepageView() {
           <ul className="flex flex-wrap gap-2">
             {badges.map((b) => (
               <li key={b.id}>
-                <button type="button" onClick={() => open({ formatId: 'badge', placement: b })} className="rounded-full border border-neutral-300 px-3 py-1 text-sm hover:bg-neutral-50">
-                  <ProducerDot id={b.producerId} />
+                <button type="button" onClick={() => open({ formatId: 'badge', placement: b })} className="rounded-full px-3 py-1 text-sm font-medium hover:opacity-90" style={producerFill(b.producerId)}>
                   {producerById[b.producerId].name}
                 </button>
               </li>

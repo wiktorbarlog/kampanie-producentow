@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
-import { ProducerDot } from '@/components/ProducerDot'
+import { producerFill } from '@/components/ProducerChip'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Box, PageTitle, PromotionTag, StatusTag } from '@/components/ui-lofi'
+import { PageTitle, PromotionTag, StatusTag } from '@/components/ui-lofi'
 import { campaigns } from '@/data/mock'
 import { useAuth } from '@/lib/auth'
 import { producerById } from '@/lib/data'
@@ -31,7 +31,12 @@ export function MediaPlansView({ openId }) {
       </div>
       <div className="grid gap-4">
         {groups.map(([producerId, list]) => (
-          <Box key={producerId} title={<><ProducerDot id={producerId} />{producerById[producerId].name}</>} aside={<span className="text-sm tabular-nums text-neutral-600">Łączny koszt: {formatMoney(list.reduce((s, c) => s + (c.status === 'Odrzucony' ? 0 : c.cost ?? 0), 0))}</span>}>
+          <section key={producerId} className="overflow-hidden rounded-lg border border-border">
+            <header className="flex flex-wrap items-center gap-2 px-4 py-2.5" style={producerFill(producerId)}>
+              <h2 className="mr-auto font-semibold">{producerById[producerId].name}</h2>
+              <span className="text-sm tabular-nums text-white/85">Łączny koszt: {formatMoney(list.reduce((s, c) => s + (c.status === 'Odrzucony' ? 0 : c.cost ?? 0), 0))}</span>
+            </header>
+            <div className="p-4">
             <ul className="grid gap-2">
               {list.map((c) => (
                 <li key={c.id}>
@@ -47,7 +52,8 @@ export function MediaPlansView({ openId }) {
                 </li>
               ))}
             </ul>
-          </Box>
+            </div>
+          </section>
         ))}
         {groups.length === 0 && <p className="text-sm text-neutral-600">Brak media planów dla „{query}”.</p>}
       </div>

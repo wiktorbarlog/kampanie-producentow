@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
-import { ProducerDot } from '@/components/ProducerDot'
+import { ProducerChip, producerFill } from '@/components/ProducerChip'
 import { InvoicePill, Stats } from '@/components/Stats'
 import { SelectField } from '@/components/SelectField'
 import { Button } from '@/components/ui/button'
@@ -82,9 +82,9 @@ export function BudgetsView({ year, producerId }) {
               <a
                 href={`#budzety/${x.id}`}
                 aria-current={x.id === p.id ? 'page' : undefined}
-                className={`flex items-center rounded-full border px-3 py-1.5 text-sm ${x.id === p.id ? 'border-neutral-900 bg-neutral-900 font-medium text-white' : 'border-neutral-300 hover:bg-neutral-100'}`}
+                className={`flex items-center rounded-full px-3 py-1.5 text-sm font-medium ${x.id === p.id ? 'ring-2 ring-foreground ring-offset-2' : 'hover:opacity-90'}`}
+                style={producerFill(x.id)}
               >
-                <ProducerDot id={x.id} />
                 {x.name}
               </a>
             </li>
@@ -94,7 +94,7 @@ export function BudgetsView({ year, producerId }) {
 
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <div className="mr-auto">
-          <h1 className="text-2xl font-semibold"><ProducerDot id={p.id} className="size-3.5" />{p.name} · {year}</h1>
+          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold"><ProducerChip id={p.id} className="px-3.5 py-1" /> {year}</h1>
           <p className="text-sm text-neutral-600">
             {p.segment}
             {parent && <> · marka w grupie <a className="underline" href={`#budzety/${parent.id}`}>{parent.name}</a>, budżet w umowie grupy</>}

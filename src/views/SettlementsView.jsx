@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AddProducerDrawer } from '@/components/AddProducerDrawer'
-import { ProducerDot } from '@/components/ProducerDot'
+import { ProducerChip } from '@/components/ProducerChip'
 import { Stats } from '@/components/Stats'
 import { SelectField } from '@/components/SelectField'
 import { Button } from '@/components/ui/button'
@@ -76,8 +76,8 @@ export function SettlementsView({ year }) {
               return (
                 <TableRow key={p.id} className="align-top">
                   <TableCell className="whitespace-nowrap px-3 py-3">
-                    <a href={`#budzety/${p.id}`} className="font-medium hover:underline"><ProducerDot id={p.id} />{p.name}</a>
-                    <span className="block pl-[18px] text-xs text-neutral-500">{p.segment}{p.parent && ` · grupa ${producerById[p.parent].name}`}</span>
+                    <a href={`#budzety/${p.id}`} className="hover:opacity-90"><ProducerChip id={p.id} className="text-sm" /></a>
+                    <span className="mt-1 block pl-2.5 text-xs text-muted-foreground">{p.segment}{p.parent && ` · grupa ${producerById[p.parent].name}`}</span>
                   </TableCell>
                   <TableCell className="min-w-56 max-w-xs whitespace-normal px-3 py-3">
                     {openTerms === p.id ? (
