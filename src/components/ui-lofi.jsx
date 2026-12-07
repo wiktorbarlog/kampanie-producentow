@@ -53,7 +53,7 @@ export function StatusTag({ status }) {
   )
 }
 
-/** Typ kampanii z ikoną „i”. W makiecie podpowiedź jest w atrybucie title. Docelowo Popover (04 §6). */
+/** Typ kampanii z ikoną „i”. W makiecie podpowiedź jest w atrybucie title. Docelowo Popover, który działa też po tapnięciu. */
 export function PromotionTag({ promotion }) {
   const t = PROMOTION_TYPES[promotion?.type ?? 'none']
   return (

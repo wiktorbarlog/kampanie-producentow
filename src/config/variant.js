@@ -1,4 +1,4 @@
-// Konfiguracja wariantu kursowego (instrukcja 04 §2.4).
+// Konfiguracja wariantu kursowego: waluta, etykiety, formaty, role.
 // Repozytorium zawiera wyłącznie tę konfigurację. Wariant do pracy żyje w osobnym, prywatnym repo.
 
 export const VARIANT = 'course'
@@ -10,7 +10,7 @@ export const APP_NAME = 'Kampanie producentów'
 // Logo w nagłówku i na ekranie logowania. Tymczasowy przykład, do podmiany na finalne logo.
 export const LOGO_SRC = '/logo.svg'
 
-// Formaty na stronie głównej w kolejności sekcji (04 §5.1).
+// Formaty na stronie głównej w kolejności sekcji. Branding i TOP 3 mają stałą pojemność, Nowe i Cena/jakość można rozszerzać.
 export const FORMATS = [
   { id: 'branding', label: 'Branding', capacity: 8, extendable: false },
   { id: 'new', label: 'Nowe', capacity: 8, extendable: true },
@@ -32,7 +32,7 @@ export const CAMPAIGN_STATUSES = [
   'Odrzucony',
 ]
 
-// Typy kampanii (04 §6): etykieta i tekst podpowiedzi „i”.
+// Typy kampanii: etykieta, skrót i tekst podpowiedzi „i”.
 export const PROMOTION_TYPES = {
   contest: { label: 'Konkurs', short: 'Konkurs', hint: 'Konkurs organizujemy my. Nagrody przyznajemy zwycięzcom według regulaminu.' },
   cashback_internal: { label: 'Cashback / voucher (wewnętrzny)', short: 'Cashback wewn.', hint: 'Organizatorem jesteśmy my. Wysyłamy voucher lub zwrot każdemu klientowi, który spełni warunki.' },
@@ -44,7 +44,7 @@ export const PROMOTION_TYPES = {
   none: { label: 'Tylko widoczność', short: 'Widoczność', hint: 'Kampania bez nagrody dla klienta: tylko ekspozycja na stronie.' },
 }
 
-// Widoki aplikacji (04 §10.1).
+// Widoki aplikacji w kolejności nawigacji.
 export const NAV = [
   { id: 'kalendarz', label: 'Kalendarz formatów' },
   { id: 'strona-glowna', label: 'Strona główna' },
@@ -54,7 +54,7 @@ export const NAV = [
   { id: 'uzytkownicy', label: 'Użytkownicy' },
 ]
 
-// Role (03 §8). Podgląd: tylko odczyt, akcje ukryte, baner z informacją.
+// Role. Podgląd: tylko odczyt, akcje ukryte, baner z informacją.
 export const ROLES = {
   editor: { label: 'Edycja', hint: 'Może dodawać i zmieniać producentów, media plany, formaty i użytkowników.' },
   viewer: { label: 'Podgląd', hint: 'Tylko odczyt. Nie widzi przycisków zapisu i dodawania.' },

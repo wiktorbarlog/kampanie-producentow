@@ -1,4 +1,4 @@
-// Fikcyjni użytkownicy wariantu kursowego. Hasła są publiczne z założenia (konto demo, 02 §6):
+// Fikcyjni użytkownicy wariantu kursowego. Hasła są publiczne z założenia (konto demo dla oceniających):
 // nie chronią żadnych danych, bo cała aplikacja działa na danych demonstracyjnych.
 export const users = [
   { id: 'u1', name: 'Ola Demo', email: 'edycja@demo.example', password: 'demo-edycja-2026', role: 'editor', demo: true, lastLogin: '2026-12-03' },

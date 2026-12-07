@@ -1,4 +1,4 @@
-// Dane mock makiety lo-fi (etap 1). Wszyscy producenci, modele i kwoty są fikcyjne (instrukcja 04 §2.2).
+// Dane mock makiety lo-fi (etap 1). Wszyscy producenci, modele i kwoty są fikcyjne, kwoty w USD.
 // Pełny seed ze scenariuszami flow powstaje w etapie 4.
 
 export const producers = [
@@ -98,7 +98,7 @@ const homepagePlacements = [
   { id: 'p32', campaignId: 'c-kyvera', producerId: 'plexio', modelId: 'plex-grip', formatId: 'top3', top3Class: 'Budżet', top3Season: 'Zimowe', position: 3, start: '2026-11-01', end: '2026-12-31' },
 ]
 
-// Oznaczenia: każda kampania (poza „Odrzucony”) ma oznaczenie na swoje daty (04 §5.3 R-F5).
+// Oznaczenia: każda kampania (poza „Odrzucony”) ma oznaczenie na swoje daty (reguła R-F5: strona główna zawsze wymaga oznaczenia).
 const badgePlacements = campaigns
   .filter((c) => c.status !== 'Odrzucony')
   .map((c, i) => ({ id: `b${i + 1}`, campaignId: c.id, producerId: c.producerId, formatId: 'badge', position: null, start: c.start, end: c.end }))

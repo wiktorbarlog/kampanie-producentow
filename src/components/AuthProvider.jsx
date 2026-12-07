@@ -7,7 +7,7 @@ const KEY = 'kp.session'
 /**
  * Logowanie makiety: sprawdza konta demo w przeglądarce i pamięta sesję w localStorage.
  * To nie jest zabezpieczenie, tylko symulacja ról na danych fikcyjnych.
- * W wersji na realnych danych zastąpi je logowanie z bazy (Supabase Auth i RLS, 03 §8).
+ * W wersji na realnych danych zastąpi je logowanie z bazy (np. Supabase Auth z politykami RLS: odczyt dla zalogowanych, zapis tylko dla roli Edycja).
  */
 export function AuthProvider({ children }) {
   const [userId, setUserId] = useState(() => localStorage.getItem(KEY))

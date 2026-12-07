@@ -1,4 +1,4 @@
-// Kontrola wycieków (instrukcja 04 §2.4): szuka zakazanych nazw w plikach, które trafiają do repozytorium.
+// Kontrola wycieków: szuka zakazanych nazw w plikach, które trafiają do repozytorium.
 // Wzorce są w pliku .leakcheck.local (poza repo, bo sama lista zawiera poufne nazwy).
 // Format: jeden wzorzec w linii, `#` = komentarz. Dopasowanie bez wielkości liter i polskich znaków, na granicach słów.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'

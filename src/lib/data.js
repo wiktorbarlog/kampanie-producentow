@@ -18,7 +18,7 @@ export function laneKey(p) {
   return [p.formatId, p.top3Class ?? '', p.top3Season ?? '', p.position ?? 'x'].join('|')
 }
 
-/** Kolizje pozycji: dwie rezerwacje na tym samym torze w nakładających się dniach (04 §5.3 R-F4). */
+/** Kolizje pozycji: dwie rezerwacje na tym samym torze w nakładających się dniach (reguła R-F4: kolizja jest dozwolona, ale zgłaszana). */
 export function positionConflicts(list = placements) {
   const placed = list.filter((p) => p.position != null && campaignById[p.campaignId]?.status !== 'Odrzucony')
   const out = []
