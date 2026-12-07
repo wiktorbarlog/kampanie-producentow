@@ -39,7 +39,7 @@ function Pad({ position, items, compact = false, formatId }) {
   if (items.length === 0) {
     return (
       <div className={`flex flex-col items-start justify-between gap-2 rounded-lg border border-dashed border-neutral-400 bg-neutral-50 p-3 ${compact ? 'min-h-20' : 'min-h-28'}`}>
-        <span className="text-xs text-neutral-500">P{position} · Wolne</span>
+        <span className="text-xs text-muted-foreground">P{position} · Wolne</span>
         {canEdit && (
           <Button variant="outline" size="sm" onClick={() => simple && open({ formatId, position })}>
             Przypisz
@@ -52,10 +52,14 @@ function Pad({ position, items, compact = false, formatId }) {
   const p = items[0]
   const c = campaignById[p.campaignId]
   const draft = c?.status === 'Szkic' || c?.status === 'Do akceptacji'
+  // Karta wypełniona kolorem producenta. Szkic: przerywana obwódka w tym kolorze. Kolizja: szara z grubą ramką.
+  const filled = !conflict && !draft
+  const color = producerColor(p.producerId)
+  const muted = filled ? 'text-white/85' : 'text-muted-foreground'
   return (
     <div
-      className={`relative flex min-w-0 flex-col items-start gap-1 rounded-lg border border-l-4 p-3 text-left hover:bg-muted/50 ${compact ? 'min-h-20' : 'min-h-28'} ${conflict ? 'border-2 border-neutral-900 bg-neutral-200' : draft ? 'border-dashed border-neutral-600' : 'border-neutral-300 bg-white'}`}
-      style={conflict ? undefined : { borderLeftColor: producerColor(p.producerId), borderLeftStyle: 'solid' }}
+      className={`relative flex min-w-0 flex-col items-start gap-1 rounded-lg p-3 text-left hover:opacity-90 ${compact ? 'min-h-20' : 'min-h-28'} ${conflict ? 'border-2 border-foreground bg-muted' : draft ? 'border-2 border-dashed bg-background' : 'text-white'}`}
+      style={filled ? { background: color } : draft ? { borderColor: color } : undefined}
     >
       {/* Cała karta jest klikalna. Ikona „i” leży nad przyciskiem, bo przycisków nie wolno zagnieżdżać. */}
       <button
@@ -64,13 +68,13 @@ function Pad({ position, items, compact = false, formatId }) {
         aria-label={`Pozycja ${position}: ${items.map((x) => producerById[x.producerId].name).join(', ')}`}
         className="absolute inset-0 rounded-lg"
       />
-      <span className="text-xs text-neutral-500">P{position}{conflict && ' · Kolizja'}</span>
+      <span className={`text-xs ${muted}`}>P{position}{conflict && ' · Kolizja'}</span>
       <strong className="max-w-full truncate text-sm font-semibold">{items.map((x) => producerById[x.producerId].name).join(' / ')}</strong>
       {!compact && (
         <>
-          <span className="max-w-full truncate text-xs text-neutral-600">{modelName(p) || c?.name}</span>
-          <span className="text-xs tabular-nums text-neutral-600">{formatShortDate(p.start)}–{formatShortDate(p.end)}</span>
-          {c && <PromotionTag promotion={c.promotion} />}
+          <span className={`max-w-full truncate text-xs ${muted}`}>{modelName(p) || c?.name}</span>
+          <span className={`text-xs tabular-nums ${muted}`}>{formatShortDate(p.start)}–{formatShortDate(p.end)}{draft && ` · ${c.status}`}</span>
+          {c && <PromotionTag promotion={c.promotion} inverted={filled} />}
         </>
       )}
     </div>

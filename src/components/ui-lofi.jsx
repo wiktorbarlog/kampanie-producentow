@@ -41,12 +41,12 @@ export function StatusTag({ status }) {
 }
 
 /** Typ kampanii z ikoną „i”. Podpowiedź otwiera się po kliknięciu lub tapnięciu. */
-export function PromotionTag({ promotion }) {
+export function PromotionTag({ promotion, inverted = false }) {
   const t = PROMOTION_TYPES[promotion?.type ?? 'none']
   return (
     <span className="relative z-10 inline-flex items-center gap-0.5 whitespace-nowrap">
-      <Badge variant="outline">{t.short}</Badge>
-      <InfoHint label={t.label}>
+      <Badge variant="outline" className={inverted ? 'border-white/70 text-white' : ''}>{t.short}</Badge>
+      <InfoHint label={t.label} className={inverted ? 'text-white/85 hover:text-white' : ''}>
         <strong className="block font-medium">{t.label}</strong>
         {t.hint}
       </InfoHint>
