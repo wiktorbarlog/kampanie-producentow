@@ -199,9 +199,6 @@ export function CalendarView({ year }) {
       <PageTitle title="Kalendarz formatów">
         <Segmented label="Okres" options={HALVES} value={rangeId} onChange={setRangeId} />
       </PageTitle>
-      <p className="-mt-4 mb-6 text-sm text-neutral-600">
-        Producenci płacą za półrocze: H1 to Q1–Q2 (sezon letni), H2 to Q3–Q4 (sezon zimowy).
-      </p>
 
       <Box title={`Kolizje (${conflicts.length})`} className="mb-6">
         {conflicts.length === 0 ? (
