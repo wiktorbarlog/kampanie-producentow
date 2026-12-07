@@ -1,6 +1,6 @@
 import { UserIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { ROLES } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { THEMES, setTheme, useTheme } from '@/lib/theme'
@@ -22,17 +22,22 @@ export function AccountMenu() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Motyw</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-            {THEMES.map((t) => (
-              <DropdownMenuRadioItem key={t.value} value={t.value}>
-                {t.label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
+        {/* Motyw w podmenu: jedna pozycja z bieżącym wyborem, lista dopiero po najechaniu lub kliknięciu. */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            Motyw
+            <span className="ml-auto pl-3 text-xs text-muted-foreground">{THEMES.find((t) => t.value === theme).label}</span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+              {THEMES.map((t) => (
+                <DropdownMenuRadioItem key={t.value} value={t.value}>
+                  {t.label}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuItem onClick={() => { window.location.hash = 'uzytkownicy' }}>Użytkownicy</DropdownMenuItem>
         <DropdownMenuItem onClick={logout}>Wyloguj</DropdownMenuItem>
       </DropdownMenuContent>

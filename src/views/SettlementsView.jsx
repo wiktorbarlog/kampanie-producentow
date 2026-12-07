@@ -4,7 +4,8 @@ import { ProducerChip } from '@/components/ProducerChip'
 import { Stats } from '@/components/Stats'
 import { SelectField } from '@/components/SelectField'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { InfoHint } from '@/components/InfoHint'
+import { SettledToggle } from '@/components/SettledToggle'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
@@ -55,19 +56,37 @@ export function SettlementsView({ year }) {
         ]}
       />
       <div className="rounded-lg border border-border">
-        <Table className="min-w-[1180px]">
+        <Table className="min-w-[1120px] table-fixed">
+          {/* Stałe szerokości: tabela mieści się w 1440 px, a warunki dostają resztę miejsca. */}
+          <colgroup>
+            <col className="w-[150px]" />
+            <col />
+            <col className="w-[120px]" />
+            <col className="w-[120px]" />
+            <col className="w-28" />
+            <col className="w-28" />
+            <col className="w-[104px]" />
+            <col className="w-36" />
+            <col className="w-40" />
+            <col className="w-32" />
+          </colgroup>
           <TableHeader className="bg-muted text-xs uppercase">
             <TableRow>
               <TableHead>Producent</TableHead>
               <TableHead>Ustalone warunki</TableHead>
-              <TableHead className="w-28  text-right">H1</TableHead>
-              <TableHead className="w-28  text-right">H2</TableHead>
+              <TableHead className="text-right">H1</TableHead>
+              <TableHead className="text-right">H2</TableHead>
               <TableHead className="text-right">Razem</TableHead>
-              <TableHead className="text-right">W media planach</TableHead>
+              <TableHead className="whitespace-normal text-right leading-tight">W media planach</TableHead>
               <TableHead className="text-right">Różnica</TableHead>
-              <TableHead className="w-40">Rozliczenie</TableHead>
-              <TableHead className="w-40">Faktura</TableHead>
-              <TableHead className="text-center">Wyniki rozl.</TableHead>
+              <TableHead>Rozliczenie</TableHead>
+              <TableHead>Faktura</TableHead>
+              <TableHead>
+                <span className="inline-flex items-center gap-1">
+                  Wyniki
+                  <InfoHint label="Wyniki">Czy wyniki kampanii (sprzedaż, wykorzystanie kodów, sell-out) zostały rozliczone z producentem. Kliknij, żeby zmienić.</InfoHint>
+                </span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -79,9 +98,9 @@ export function SettlementsView({ year }) {
                     <a href={`#budzety/${p.id}`} className="hover:opacity-90"><ProducerChip id={p.id} className="text-sm" /></a>
                     <span className="mt-1 block pl-2.5 text-xs text-muted-foreground">{p.segment}{p.parent && ` · grupa ${producerById[p.parent].name}`}</span>
                   </TableCell>
-                  <TableCell className="min-w-56 max-w-xs whitespace-normal px-3 py-3">
+                  <TableCell className="whitespace-normal px-3 py-3">
                     {openTerms === p.id ? (
-                      <Textarea autoFocus aria-label={`Ustalone warunki: ${p.name}`} disabled={!canEdit} className="h-24 w-72" value={b.terms} onChange={(e) => set({ terms: e.target.value })} onBlur={() => setOpenTerms(null)} />
+                      <Textarea autoFocus aria-label={`Ustalone warunki: ${p.name}`} disabled={!canEdit} className="h-24 w-full" value={b.terms} onChange={(e) => set({ terms: e.target.value })} onBlur={() => setOpenTerms(null)} />
                     ) : (
                       <button type="button" onClick={() => setOpenTerms(p.id)} title="Kliknij, aby rozwinąć" className="line-clamp-3 text-left text-foreground/80 hover:text-foreground">
                         {b.terms || <span className="text-muted-foreground/70">— brak ustaleń —</span>}
@@ -100,8 +119,8 @@ export function SettlementsView({ year }) {
                     <SelectField aria-label={`Status faktury: ${p.name}`} disabled={!canEdit} className={`w-full ${cellInput}`} value={b.invoiceStatus} onChange={(v) => set({ invoiceStatus: v })} options={INVOICE_STATUSES} />
                     <Input aria-label={`Numer faktury: ${p.name}`} disabled={!canEdit} placeholder="nr faktury / korekty" className={`${cellInput} text-xs`} value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-center">
-                    <Checkbox aria-label={`Wyniki rozliczone: ${p.name}`} disabled={!canEdit} checked={b.resultsSettled} onCheckedChange={(v) => set({ resultsSettled: v })} />
+                  <TableCell className="px-3 py-3">
+                    <SettledToggle label={`Wyniki ${p.name}`} disabled={!canEdit} checked={b.resultsSettled} onChange={(v) => set({ resultsSettled: v })} />
                   </TableCell>
                 </TableRow>
               )

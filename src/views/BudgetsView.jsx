@@ -4,7 +4,7 @@ import { ProducerChip, producerFill } from '@/components/ProducerChip'
 import { InvoicePill, Stats } from '@/components/Stats'
 import { SelectField } from '@/components/SelectField'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { SettledToggle } from '@/components/SettledToggle'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Box, StatusTag } from '@/components/ui-lofi'
@@ -160,9 +160,9 @@ export function BudgetsView({ year, producerId }) {
               <label htmlFor="b-no" className="text-xs uppercase text-muted-foreground">Nr faktury</label>
               <Input id="b-no" value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
               <span className="text-xs uppercase text-muted-foreground">Wyniki</span>
-              <label className="flex items-center gap-2">
-                <Checkbox checked={b.resultsSettled} onCheckedChange={(v) => set({ resultsSettled: v })} /> rozliczone z producentem
-              </label>
+              <span>
+                <SettledToggle label="Wyniki" disabled={!canEdit} checked={b.resultsSettled} onChange={(v) => set({ resultsSettled: v })} />
+              </span>
             </fieldset>
           </Box>
           <Box title={`Ustalenia i notatki ${year}`}>
