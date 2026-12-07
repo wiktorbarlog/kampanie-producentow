@@ -10,14 +10,28 @@ export const APP_NAME = 'Kampanie producentów'
 // Logo w nagłówku i na ekranie logowania. Tymczasowy przykład, do podmiany na finalne logo.
 export const LOGO_SRC = '/logo.svg'
 
-// Formaty na stronie głównej w kolejności sekcji. Branding i TOP 3 mają stałą pojemność, Nowe i Cena/jakość można rozszerzać.
+// Formaty w kolejności ważności: tak samo w kalendarzu i na stronie głównej.
+// Nowe i Cena/jakość to proste pozycje „producent + model opony”, mniej ważne, domyślnie zwinięte.
 export const FORMATS = [
   { id: 'branding', label: 'Branding', capacity: 8, extendable: false },
-  { id: 'new', label: 'Nowe', capacity: 8, extendable: true },
-  { id: 'value', label: 'Polecane modele: cena/jakość', capacity: 8, extendable: true },
+  { id: 'badge', label: 'Oznaczenia na listingu i karcie produktu', capacity: null, extendable: false },
   { id: 'top3', label: 'TOP 3', capacity: 3, extendable: false },
-  { id: 'badge', label: 'Oznaczenie na listingu i karcie produktu', capacity: null, extendable: false },
+  { id: 'new', label: 'Nowe opony samochodowe', capacity: 8, extendable: true, simple: true },
+  { id: 'value', label: 'Polecane modele: cena/jakość', capacity: 8, extendable: true, simple: true },
 ]
+
+export const formatLabel = (id) => FORMATS.find((f) => f.id === id)?.label ?? id
+
+// Okresy: producenci płacą za półrocze. H1 = Q1–Q2 (sezon letni, ok. mar–cze), H2 = Q3–Q4 (sezon zimowy, wrz–gru).
+export const HALVES = [
+  { value: 'h1', label: 'H1 · lato', from: '01-01', to: '06-30', season: { label: 'Sezon letni', from: '03-01', to: '06-30' } },
+  { value: 'h2', label: 'H2 · zima', from: '07-01', to: '12-31', season: { label: 'Sezon zimowy', from: '09-01', to: '12-31' } },
+  { value: 'rok', label: 'Cały rok', from: '01-01', to: '12-31' },
+]
+
+// Rozliczenia z producentami.
+export const SETTLEMENT_METHODS = ['Faktura', 'Korekta', 'KOR/FAK', 'Rabat na fakturze', 'Bonus', 'Do ustalenia']
+export const INVOICE_STATUSES = ['brak', 'do wystawienia', 'wystawiona', 'opłacona']
 
 export const TOP3_CLASSES = ['Premium', 'Medium', 'Budżet']
 export const TOP3_SEASONS = ['Letnie', 'Zimowe', 'Całoroczne']
@@ -44,15 +58,15 @@ export const PROMOTION_TYPES = {
   none: { label: 'Tylko widoczność', short: 'Widoczność', hint: 'Kampania bez nagrody dla klienta: tylko ekspozycja na stronie.' },
 }
 
-// Widoki aplikacji w kolejności nawigacji.
+// Widoki aplikacji w kolejności nawigacji. Użytkownicy są w menu konta, nie w pasku.
 export const NAV = [
   { id: 'kalendarz', label: 'Kalendarz formatów' },
   { id: 'strona-glowna', label: 'Strona główna' },
   { id: 'media-plany', label: 'Media plany' },
-  { id: 'producenci', label: 'Producenci' },
   { id: 'budzety', label: 'Budżety' },
-  { id: 'uzytkownicy', label: 'Użytkownicy' },
+  { id: 'rozliczenia', label: 'Rozliczenia' },
 ]
+export const HIDDEN_ROUTES = ['uzytkownicy']
 
 // Role. Podgląd: tylko odczyt, akcje ukryte, baner z informacją.
 export const ROLES = {

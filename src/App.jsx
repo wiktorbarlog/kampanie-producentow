@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AppHeader } from '@/components/AppHeader'
-import { NAV } from '@/config/variant'
+import { HIDDEN_ROUTES, NAV } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { useHashRoute } from '@/lib/useHashRoute'
 import { BudgetsView } from '@/views/BudgetsView'
@@ -8,7 +8,7 @@ import { CalendarView } from '@/views/CalendarView'
 import { HomepageView } from '@/views/HomepageView'
 import { LoginView } from '@/views/LoginView'
 import { MediaPlansView } from '@/views/MediaPlansView'
-import { ProducersView } from '@/views/ProducersView'
+import { SettlementsView } from '@/views/SettlementsView'
 import { UsersView } from '@/views/UsersView'
 
 export default function App() {
@@ -19,8 +19,14 @@ export default function App() {
 function Workspace() {
   const { canEdit } = useAuth()
   const [hash, param] = useHashRoute('kalendarz').split('/')
-  const route = NAV.some((n) => n.id === hash) ? hash : 'kalendarz'
+  // Stary adres #producenci prowadzi do Budżetów.
+  const known = hash === 'producenci' ? 'budzety' : hash
+  const route = NAV.some((n) => n.id === known) || HIDDEN_ROUTES.includes(known) ? known : 'kalendarz'
   const [year, setYear] = useState(2026)
+  // Nowy widok lub inny producent zaczyna się od góry strony.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [route, param])
 
   return (
     <div className="min-h-dvh">
@@ -34,8 +40,8 @@ function Workspace() {
         {route === 'kalendarz' && <CalendarView year={year} />}
         {route === 'strona-glowna' && <HomepageView />}
         {route === 'media-plany' && <MediaPlansView key={param ?? ''} openId={param} />}
-        {route === 'producenci' && <ProducersView />}
-        {route === 'budzety' && <BudgetsView year={year} />}
+        {route === 'budzety' && <BudgetsView key={param ?? ''} year={year} producerId={param} />}
+        {route === 'rozliczenia' && <SettlementsView year={year} />}
         {route === 'uzytkownicy' && <UsersView />}
       </main>
       <footer className="mx-auto max-w-[1440px] px-4 pb-8 text-xs text-neutral-500 md:px-6">
