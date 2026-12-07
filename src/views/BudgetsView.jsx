@@ -26,9 +26,9 @@ function YearStrip({ year, list, producerId, onOpen }) {
   const days = dayNumber(`${year + 1}-01-01`) - start
   const pct = (iso) => Math.min(100, Math.max(0, ((dayNumber(iso) - start) / days) * 100))
   return (
-    <div className="mb-4 rounded-md border border-neutral-300">
-      <div className="grid grid-cols-12 border-b border-neutral-200 text-[11px] uppercase text-neutral-500">
-        {MONTHS.map((m) => <span key={m} className="border-l border-dashed border-neutral-200 px-1 py-1 first:border-l-0">{m}</span>)}
+    <div className="mb-4 rounded-md border border-border">
+      <div className="grid grid-cols-12 border-b border-border text-[11px] uppercase text-muted-foreground">
+        {MONTHS.map((m) => <span key={m} className="border-l border-dashed border-border px-1 py-1 first:border-l-0">{m}</span>)}
       </div>
       <div className="grid gap-1 py-2">
         {list.map((c) => {
@@ -48,7 +48,7 @@ function YearStrip({ year, list, producerId, onOpen }) {
             </div>
           )
         })}
-        {list.length === 0 && <p className="px-2 text-sm text-neutral-500">Brak kampanii w {year}.</p>}
+        {list.length === 0 && <p className="px-2 text-sm text-muted-foreground">Brak kampanii w {year}.</p>}
       </div>
     </div>
   )
@@ -95,7 +95,7 @@ export function BudgetsView({ year, producerId }) {
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <div className="mr-auto">
           <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold"><ProducerChip id={p.id} className="px-3.5 py-1" /> {year}</h1>
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-muted-foreground">
             {p.segment}
             {parent && <> · marka w grupie <a className="underline" href={`#budzety/${parent.id}`}>{parent.name}</a>, budżet w umowie grupy</>}
             {children.length > 0 && <> · grupa: {children.map((x, i) => <span key={x.id}>{i > 0 && ', '}<a className="underline" href={`#budzety/${x.id}`}>{x.name}</a></span>)}</>}
@@ -118,13 +118,13 @@ export function BudgetsView({ year, producerId }) {
         <div className="grid gap-6">
           <Box title={`Media plany ${year}`}>
             <YearStrip year={year} list={list} producerId={p.id} onOpen={setEditing} />
-            <ul className="divide-y divide-neutral-200">
+            <ul className="divide-y divide-border">
               {list.map((c) => (
                 <li key={c.id}>
-                  <button type="button" onClick={() => setEditing(c)} className="grid w-full gap-1 py-3 text-left text-sm hover:bg-neutral-50 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <button type="button" onClick={() => setEditing(c)} className="grid w-full gap-1 py-3 text-left text-sm hover:bg-muted/50 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                     <span>
                       <span className="block font-medium">{c.name}</span>
-                      <span className="tabular-nums text-neutral-600">{formatDate(c.start)} – {formatDate(c.end)}</span>
+                      <span className="tabular-nums text-muted-foreground">{formatDate(c.start)} – {formatDate(c.end)}</span>
                     </span>
                     <span className="flex items-center gap-3 sm:justify-end">
                       <StatusTag status={c.status} />
@@ -135,12 +135,12 @@ export function BudgetsView({ year, producerId }) {
               ))}
             </ul>
           </Box>
-          <Box title="Modele opon" aside={<span className="text-sm text-neutral-600">{ownModels.length}</span>}>
+          <Box title="Modele opon" aside={<span className="text-sm text-muted-foreground">{ownModels.length}</span>}>
             {ownModels.length === 0 ? (
-              <p className="text-sm text-neutral-600">Brak modeli.</p>
+              <p className="text-sm text-muted-foreground">Brak modeli.</p>
             ) : (
               <ul className="flex flex-wrap gap-2 text-sm">
-                {ownModels.map((m) => <li key={m.id} className="rounded-full border border-neutral-300 px-3 py-1">{m.name} <span className="text-neutral-500">· {m.season}</span></li>)}
+                {ownModels.map((m) => <li key={m.id} className="rounded-full border border-border px-3 py-1">{m.name} <span className="text-muted-foreground">· {m.season}</span></li>)}
               </ul>
             )}
           </Box>
@@ -149,17 +149,17 @@ export function BudgetsView({ year, producerId }) {
         <div className="grid gap-6">
           <Box title={`Rozliczenie ${year}`}>
             <fieldset disabled={!canEdit} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
-              <label htmlFor="b-h1" className="text-xs uppercase text-neutral-600">H1</label>
+              <label htmlFor="b-h1" className="text-xs uppercase text-muted-foreground">H1</label>
               <Input id="b-h1" type="number" step="1000" value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} />
-              <label htmlFor="b-h2" className="text-xs uppercase text-neutral-600">H2</label>
+              <label htmlFor="b-h2" className="text-xs uppercase text-muted-foreground">H2</label>
               <Input id="b-h2" type="number" step="1000" value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} />
-              <label htmlFor="b-method" className="text-xs uppercase text-neutral-600">Rozliczenie</label>
+              <label htmlFor="b-method" className="text-xs uppercase text-muted-foreground">Rozliczenie</label>
               <SelectField id="b-method" placeholder="—" value={b.method} onChange={(v) => set({ method: v })} options={SETTLEMENT_METHODS} />
-              <label htmlFor="b-inv" className="text-xs uppercase text-neutral-600">Faktura</label>
+              <label htmlFor="b-inv" className="text-xs uppercase text-muted-foreground">Faktura</label>
               <SelectField id="b-inv" value={b.invoiceStatus} onChange={(v) => set({ invoiceStatus: v })} options={INVOICE_STATUSES} />
-              <label htmlFor="b-no" className="text-xs uppercase text-neutral-600">Nr faktury</label>
+              <label htmlFor="b-no" className="text-xs uppercase text-muted-foreground">Nr faktury</label>
               <Input id="b-no" value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
-              <span className="text-xs uppercase text-neutral-600">Wyniki</span>
+              <span className="text-xs uppercase text-muted-foreground">Wyniki</span>
               <label className="flex items-center gap-2">
                 <Checkbox checked={b.resultsSettled} onCheckedChange={(v) => set({ resultsSettled: v })} /> rozliczone z producentem
               </label>

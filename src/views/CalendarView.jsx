@@ -41,7 +41,7 @@ function Bar({ p, r, scale, onOpen }) {
         left: `${left}%`,
         width: `${right - left}%`,
         top: 6 + r * 28,
-        ...(isDraft(c) ? { background: 'white', color: 'var(--color-neutral-900)', border: `1.5px dashed ${color}` } : { background: color, color: 'white' }),
+        ...(isDraft(c) ? { background: 'var(--background)', color: 'var(--foreground)', border: `1.5px dashed ${color}` } : { background: color, color: 'white' }),
       }}
     >
       {text}
@@ -63,23 +63,23 @@ function Track({ items, stacked = false, scale, onOpen }) {
     })
   const height = stacked ? Math.max(1, rows.length) * 28 + 8 : 36
   return (
-    <div className="relative flex-1 border-l border-neutral-200" style={{ height }}>
+    <div className="relative flex-1 border-l border-border" style={{ height }}>
       {placed.map(({ p, r }) => <Bar key={p.id} p={p} r={r} scale={scale} onOpen={onOpen} />)}
-      {today >= from && today <= to && <i aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 bg-neutral-900" style={{ left: `${pct(today)}%` }} />}
+      {today >= from && today <= to && <i aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 bg-foreground" style={{ left: `${pct(today)}%` }} />}
     </div>
   )
 }
 
 function Row({ label, sub, onLabel, indent = 0, ...track }) {
   return (
-    <div className="flex border-t border-neutral-200">
-      <div className={`sticky left-0 z-10 flex-none bg-white py-2 pr-2 text-sm ${LABEL_W}`} style={{ paddingLeft: 8 + indent * 16 }}>
+    <div className="flex border-t border-border">
+      <div className={`sticky left-0 z-10 flex-none bg-background py-2 pr-2 text-sm ${LABEL_W}`} style={{ paddingLeft: 8 + indent * 16 }}>
         {onLabel ? (
-          <button type="button" onClick={onLabel} className="text-left underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-900">{label}</button>
+          <button type="button" onClick={onLabel} className="text-left underline decoration-border underline-offset-2 hover:decoration-foreground">{label}</button>
         ) : (
           <div>{label}</div>
         )}
-        {sub && <div className="text-xs text-neutral-500">{sub}</div>}
+        {sub && <div className="text-xs text-muted-foreground">{sub}</div>}
       </div>
       <Track {...track} />
     </div>
@@ -88,9 +88,9 @@ function Row({ label, sub, onLabel, indent = 0, ...track }) {
 
 function GroupTitle({ children, aside }) {
   return (
-    <div className="sticky left-0 flex items-center gap-2 border-t border-neutral-300 bg-neutral-100 px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600">
+    <div className="sticky left-0 flex items-center gap-2 border-t border-border bg-muted px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
       {children}
-      {aside && <span className="font-normal normal-case tracking-normal text-neutral-500">{aside}</span>}
+      {aside && <span className="font-normal normal-case tracking-normal text-muted-foreground">{aside}</span>}
     </div>
   )
 }
@@ -98,16 +98,16 @@ function GroupTitle({ children, aside }) {
 /** Zwijana grupa. Poziom 0: format, 1: klasa TOP 3, 2: sezon. */
 function Fold({ title, aside, open = false, level = 0, children }) {
   const styles = [
-    'border-t border-neutral-300 bg-neutral-100 text-xs font-semibold uppercase tracking-wide text-neutral-600',
-    'border-t border-neutral-200 bg-neutral-50 text-sm font-medium',
-    'border-t border-neutral-200 bg-white text-sm',
+    'border-t border-border bg-muted text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+    'border-t border-border bg-muted/50 text-sm font-medium',
+    'border-t border-border bg-background text-sm',
   ]
   return (
     <details open={open}>
       <summary className={`flex cursor-pointer list-none items-center gap-2 py-1.5 pr-2 [&::-webkit-details-marker]:hidden ${styles[level]}`} style={{ paddingLeft: 8 + level * 16 }}>
         <span aria-hidden className="inline-block transition-transform [[open]>summary>&]:rotate-90">▸</span>
         {title}
-        {aside && <span className="text-xs font-normal normal-case tracking-normal text-neutral-500">{aside}</span>}
+        {aside && <span className="text-xs font-normal normal-case tracking-normal text-muted-foreground">{aside}</span>}
       </summary>
       {children}
     </details>
@@ -127,29 +127,29 @@ function TimeHeader({ year, range, scale }) {
     months.push({ label: MONTHS[m - 1], style: span(`${mm}-01`, `${mm}-${new Date(Date.UTC(year, m, 0)).getUTCDate()}`) })
   }
   const seasons = range.season ? [range.season] : HALVES.filter((h) => h.season).map((h) => h.season)
-  const cell = 'absolute inset-y-0 truncate border-l border-neutral-300 px-2 py-1.5'
-  const label = `sticky left-0 z-10 flex-none bg-neutral-100 px-2 py-1.5 ${LABEL_W}`
+  const cell = 'absolute inset-y-0 truncate border-l border-border px-2 py-1.5'
+  const label = `sticky left-0 z-10 flex-none bg-muted px-2 py-1.5 ${LABEL_W}`
   return (
-    <div className="bg-neutral-100 text-xs text-neutral-600">
+    <div className="bg-muted text-xs text-muted-foreground">
       <div className="flex">
         <div className={label}>Kwartał</div>
         <div className="relative h-7 flex-1">
           {QUARTERS.map((q) => {
             const style = span(q.from, q.to)
-            return style && <div key={q.label} className={`${cell} font-semibold text-neutral-800`} style={style}>{q.label} {year}</div>
+            return style && <div key={q.label} className={`${cell} font-semibold text-foreground`} style={style}>{q.label} {year}</div>
           })}
         </div>
       </div>
-      <div className="flex border-t border-neutral-200">
+      <div className="flex border-t border-border">
         <div className={label}>Sezon</div>
         <div className="relative h-7 flex-1">
           {seasons.map((s) => {
             const style = span(s.from, s.to)
-            return style && <div key={s.label} className="absolute inset-y-1 truncate rounded bg-neutral-300 px-2 py-0.5 text-neutral-800" style={style}>{s.label}</div>
+            return style && <div key={s.label} className="absolute inset-y-1 truncate rounded bg-foreground/15 px-2 py-0.5 text-foreground" style={style}>{s.label}</div>
           })}
         </div>
       </div>
-      <div className="flex border-t border-neutral-200">
+      <div className="flex border-t border-border">
         <div className={label}>Format · pozycja</div>
         <div className="relative h-7 flex-1">
           {months.map((m) => m.style && <div key={m.label} className={cell} style={m.style}>{m.label}</div>)}
@@ -202,13 +202,13 @@ export function CalendarView({ year }) {
 
       <Box title={`Kolizje (${conflicts.length})`} className="mb-6">
         {conflicts.length === 0 ? (
-          <p className="text-sm text-neutral-600">Brak kolizji w tym okresie.</p>
+          <p className="text-sm text-muted-foreground">Brak kolizji w tym okresie.</p>
         ) : (
           <ul className="grid gap-2">
             {conflicts.map((c) => (
-              <li key={`${c.a.id}-${c.b.id}`} className="rounded-md border border-neutral-400 bg-neutral-50 p-3 text-sm">
+              <li key={`${c.a.id}-${c.b.id}`} className="rounded-md border border-border bg-muted/50 p-3 text-sm">
                 <strong className="font-medium">{placementLabel(c.a)}</strong>
-                <span className="block text-neutral-600">
+                <span className="block text-muted-foreground">
                   {formatShortDate(c.start)}–{formatShortDate(c.end)} · {producerById[c.a.producerId].name} i {producerById[c.b.producerId].name}
                 </span>
               </li>
@@ -217,7 +217,7 @@ export function CalendarView({ year }) {
         )}
       </Box>
 
-      <div className="overflow-x-auto rounded-lg border border-neutral-300">
+      <div className="overflow-x-auto rounded-lg border border-border">
         <div className="min-w-[960px]">
           <TimeHeader year={year} range={range} scale={scale} />
 
@@ -260,7 +260,7 @@ export function CalendarView({ year }) {
           })}
         </div>
       </div>
-      <p className="mt-3 text-xs text-neutral-500">
+      <p className="mt-3 text-xs text-muted-foreground">
         Pionowa linia: dziś. Ramka przerywana: szkic lub kampania do akceptacji. Kolor paska: producent. Kliknięcie paska otwiera szczegóły bez wychodzenia z kalendarza.
       </p>
 

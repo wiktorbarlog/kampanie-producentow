@@ -44,7 +44,7 @@ export function MediaPlansView({ openId }) {
                     {/* Cały wiersz otwiera edytor. Ikona „i” leży nad przyciskiem, bo przycisków nie wolno zagnieżdżać. */}
                     <button type="button" onClick={() => setEditing(c)} aria-label={`Otwórz media plan: ${c.name}`} className="absolute inset-0 rounded-md" />
                     <span className="font-medium">{c.name}</span>
-                    <span className="tabular-nums text-neutral-600">{formatDate(c.start)} – {formatDate(c.end)}</span>
+                    <span className="tabular-nums text-muted-foreground">{formatDate(c.start)} – {formatDate(c.end)}</span>
                     <StatusTag status={c.status} />
                     <PromotionTag promotion={c.promotion} />
                     <span className="tabular-nums md:text-right">{formatMoney(c.cost)}</span>
@@ -55,7 +55,7 @@ export function MediaPlansView({ openId }) {
             </div>
           </section>
         ))}
-        {groups.length === 0 && <p className="text-sm text-neutral-600">Brak media planów dla „{query}”.</p>}
+        {groups.length === 0 && <p className="text-sm text-muted-foreground">Brak media planów dla „{query}”.</p>}
       </div>
       {editing && <MediaPlanEditor campaign={editing === 'new' ? null : editing} onClose={close} />}
     </>

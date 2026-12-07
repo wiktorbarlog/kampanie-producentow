@@ -32,7 +32,7 @@ function Workspace() {
     <div className="min-h-dvh">
       <AppHeader route={route} year={year} onYearChange={setYear} />
       {!canEdit && (
-        <p role="status" className="border-b border-neutral-300 bg-neutral-100 px-4 py-2 text-center text-sm">
+        <p role="status" className="border-b border-border bg-muted px-4 py-2 text-center text-sm">
           Masz dostęp tylko do podglądu. Edytować mogą osoby z rolą Edycja.
         </p>
       )}
@@ -44,7 +44,7 @@ function Workspace() {
         {route === 'rozliczenia' && <SettlementsView year={year} />}
         {route === 'uzytkownicy' && <UsersView />}
       </main>
-      <footer className="mx-auto max-w-[1440px] px-4 pb-8 text-xs text-neutral-500 md:px-6">
+      <footer className="mx-auto max-w-[1440px] px-4 pb-8 text-xs text-muted-foreground md:px-6">
         Makieta lo-fi · dane demonstracyjne: fikcyjni producenci i kwoty.
       </footer>
     </div>

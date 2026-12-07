@@ -6,15 +6,12 @@
 @import "@fontsource/geist/600.css";
 @import "@fontsource/fragment-mono/400.css";
 /* Design system Sequencer: jedyne źródło wartości (kolory, typografia, promienie, kolory producentów).
-   Zastępuje bloki :root, .dark, @theme inline i @layer base z `shadcn init`. Motyw tylko jasny. */
+   Zastępuje bloki :root, .dark, @theme inline i @layer base z `shadcn init`. Motyw jasny i ciemny (.dark). */
 @import "./styles/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
-  html {
-    color-scheme: light;
-  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;

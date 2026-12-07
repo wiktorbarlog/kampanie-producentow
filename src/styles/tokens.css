@@ -63,7 +63,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   2. SEMANTYKA: nazwy zgodne z shadcn/ui (tylko motyw jasny w v1.0)
+   2. SEMANTYKA: nazwy zgodne z shadcn/ui (motyw jasny; ciemny w sekcji 3a)
    -------------------------------------------------------------------------- */
 :root {
   --background: var(--ds-gray-0);
@@ -189,6 +189,96 @@
   --producer-12: #7a4a1f; /* brąz */
   --producer-13: #3a4fd6; /* indygo */
   --producer-14: #5c5c5a; /* grafit */
+}
+
+/* --------------------------------------------------------------------------
+   3a. MOTYW CIEMNY [+] (07.12): klasa .dark na <html>. Te same nazwy tokenów,
+   inne wartości. Kontrast tekstu ≥ 4.5:1 (policzony), tekst główny 15.3:1.
+   -------------------------------------------------------------------------- */
+.dark {
+  --background: #161615;
+  --foreground: #ececea;
+  --card: #222221;
+  --card-foreground: #ececea;
+  --popover: #1e1e1d;
+  --popover-foreground: #ececea;
+
+  --primary: #6f86ff;                    /* jaśniejszy niebieski, ciemny tekst 5.8:1 */
+  --primary-foreground: #0b0f2e;
+  --primary-hover: #8fa3ff;
+  --secondary: #ffffff14;
+  --secondary-foreground: #ececea;
+  --secondary-on-card: #ffffff1f;
+
+  --muted: #2a2a29;
+  --muted-foreground: #a5a5a1;           /* 7.3:1 na tle, 5.8:1 na muted */
+  --accent: #2f2f2e;
+  --accent-foreground: #ececea;
+
+  --highlight: var(--ds-amber-400);
+  --highlight-foreground: #161615;
+  --highlight-hover: var(--ds-amber-500);
+
+  --destructive: #f0844a;                /* jako tekst 7.0:1 na tle */
+  --destructive-foreground: #1a0a00;
+
+  --border: #ffffff29;
+  --border-subtle: #ffffff14;
+  --input: #ffffff2e;
+  --field: #ffffff0f;
+  --field-on-card: #ffffff14;
+  --placeholder: #9a9a96;
+  --ring: #8fa3ff;
+  --overlay: #000000a6;
+  --header: #161615bf;
+
+  --chart-1: #6f86ff;
+  --chart-4: #ececea;
+
+  --sidebar: #222221;
+  --sidebar-foreground: #ececea;
+  --sidebar-primary: #6f86ff;
+  --sidebar-primary-foreground: #0b0f2e;
+  --sidebar-accent: #2f2f2e;
+  --sidebar-accent-foreground: #ececea;
+  --sidebar-border: #ffffff14;
+  --sidebar-ring: #8fa3ff;
+
+  --status-draft-foreground: #ececea;
+  --status-draft-border: #a5a5a1;
+  --status-review-foreground: #161615;
+  --status-approved: #1c2550;
+  --status-approved-foreground: #b3c0ff;
+  --status-active: #6f86ff;
+  --status-active-foreground: #0b0f2e;
+  --status-done: #3d3d3b;
+  --status-done-foreground: #ececea;
+  --status-settled: #ececea;
+  --status-settled-foreground: #161615;
+  --status-rejected-foreground: #ff9a5c;
+  --status-rejected-border: #f0844a;
+
+  --invoice-none: #3a1d0c;
+  --invoice-none-foreground: #ffb78a;
+  --invoice-pending: #3a3010;
+  --invoice-pending-foreground: #ffe08a;
+  --invoice-issued: #1c2550;
+  --invoice-issued-foreground: #b3c0ff;
+  --invoice-paid: #ececea;
+  --invoice-paid-foreground: #161615;
+
+  --phase-border: #ffffff29;
+  --phase-foreground: #a5a5a1;
+  --phase-warn-border: #f0844a;
+  --phase-warn-foreground: #ff9a5c;
+
+  --occ-empty: #ffffff0f;
+  --diff-negative: #ff9a5c;
+  --diff-positive: #ececea;
+
+  /* Producenci: biały tekst zostaje. Dwa najciemniejsze kolory rozjaśnione, żeby nie znikały na ciemnym tle. */
+  --producer-1: #2f45c9;   /* biały tekst 7.5:1 */
+  --producer-11: #4a4a48;  /* biały tekst 8.9:1 */
 }
 
 /* --------------------------------------------------------------------------

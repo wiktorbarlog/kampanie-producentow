@@ -10,7 +10,7 @@ export const campaignById = byId(campaigns)
 /** Kolor producenta jako zmienna CSS. Nieznany producent: szary. */
 export function producerColor(producerId) {
   const n = producerById[producerId]?.color
-  return n ? `var(--producer-${n})` : 'var(--color-neutral-500)'
+  return n ? `var(--producer-${n})` : 'var(--muted-foreground)'
 }
 
 /** Nazwa modelu z pozycji: model z katalogu albo wpisany ręcznie. */

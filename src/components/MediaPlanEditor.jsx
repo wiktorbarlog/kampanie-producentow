@@ -13,7 +13,7 @@ import { useStore } from '@/lib/store'
 
 function Section({ title, children }) {
   return (
-    <section className="grid gap-3 border-t border-neutral-200 py-5 first:border-t-0 first:pt-0">
+    <section className="grid gap-3 border-t border-border py-5 first:border-t-0 first:pt-0">
       <h3 className="font-semibold">{title}</h3>
       {children}
     </section>
@@ -21,7 +21,7 @@ function Section({ title, children }) {
 }
 
 function Placeholder({ children }) {
-  return <div className="rounded-md border border-dashed border-neutral-400 bg-neutral-50 p-4 text-sm text-neutral-600">{children}</div>
+  return <div className="rounded-md border border-dashed border-border bg-muted/50 p-4 text-sm text-muted-foreground">{children}</div>
 }
 
 /** Edytor media planu w panelu bocznym. Otwiera się nad bieżącym widokiem, więc po zamknięciu zostajemy w tym samym miejscu. */
@@ -36,7 +36,7 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', onClose }) {
       onClose={onClose}
       footer={
         canEdit && <>
-          <span className="mr-auto basis-full text-xs text-neutral-500 sm:basis-auto">{campaign ? 'Dane demonstracyjne' : 'Nowy media plan'}</span>
+          <span className="mr-auto basis-full text-xs text-muted-foreground sm:basis-auto">{campaign ? 'Dane demonstracyjne' : 'Nowy media plan'}</span>
           {campaign && <Button variant="outline">Duplikuj do 2027</Button>}
           {campaign && <Button variant="outline">Usuń</Button>}
           <Button onClick={onClose}>Zapisz</Button>
@@ -74,7 +74,7 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', onClose }) {
       <Section title="Warunki promocji">
         <Placeholder>
           Marki, zakres produktów, sezony, minimalna liczba sztuk (1 / 2 / 4), rozmiar od–do, inne warunki.
-          <span className="mt-2 block font-medium text-neutral-800">Podgląd: „Kup komplet (4 szt.) produktów zimowych lub całorocznych marki XYZ w rozmiarze 17″ i większym.”</span>
+          <span className="mt-2 block font-medium text-foreground">Podgląd: „Kup komplet (4 szt.) produktów zimowych lub całorocznych marki XYZ w rozmiarze 17″ i większym.”</span>
         </Placeholder>
       </Section>
 
@@ -88,9 +88,9 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', onClose }) {
         ) : (
           <ul className="grid gap-2 text-sm">
             {reservations.map((p) => (
-              <li key={p.id} className="flex flex-wrap gap-x-3 rounded-md border border-neutral-300 px-3 py-2">
+              <li key={p.id} className="flex flex-wrap gap-x-3 rounded-md border border-border px-3 py-2">
                 <span className="mr-auto">{p.formatId === 'badge' ? 'Oznaczenie (wymagane przez stronę główną)' : placementLabel(p)}{p.position == null && p.formatId !== 'badge' ? ' · do rozmieszczenia' : ''}</span>
-                <span className="tabular-nums text-neutral-600">{formatShortDate(p.start)}–{formatShortDate(p.end)}</span>
+                <span className="tabular-nums text-muted-foreground">{formatShortDate(p.start)}–{formatShortDate(p.end)}</span>
               </li>
             ))}
           </ul>

@@ -20,7 +20,7 @@ export function AddProducerDrawer({ open, onClose }) {
           <SelectField placeholder="Bez grupy" defaultValue="" options={producers.map((p) => ({ value: p.id, label: p.name }))} />
         </Field>
         <Field label="Ustalone warunki"><Textarea className="h-24" /></Field>
-        <div className="rounded-md border border-dashed border-neutral-400 bg-neutral-50 p-4 text-sm text-neutral-600">Kolor: tymczasowo z palety design systemu, docelowo kolor marki.</div>
+        <div className="rounded-md border border-dashed border-border bg-muted/50 p-4 text-sm text-muted-foreground">Kolor: tymczasowo z palety design systemu, docelowo kolor marki.</div>
       </div>
     </Drawer>
   )

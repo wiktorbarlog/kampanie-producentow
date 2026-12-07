@@ -42,7 +42,7 @@ export function SettlementsView({ year }) {
   return (
     <>
       <PageTitle title={`Rozliczenia ${year}`}>{canEdit && <Button variant="outline" onClick={() => setAdding(true)}>+ Producent</Button>}</PageTitle>
-      <p className="-mt-4 mb-6 max-w-3xl text-sm text-neutral-600">
+      <p className="-mt-4 mb-6 max-w-3xl text-sm text-muted-foreground">
         Umowy z producentami, sposób rozliczenia i faktury. „W media planach” sumuje koszty kampanii {year} bez odrzuconych.
       </p>
       <Stats
@@ -83,15 +83,15 @@ export function SettlementsView({ year }) {
                     {openTerms === p.id ? (
                       <Textarea autoFocus aria-label={`Ustalone warunki: ${p.name}`} disabled={!canEdit} className="h-24 w-72" value={b.terms} onChange={(e) => set({ terms: e.target.value })} onBlur={() => setOpenTerms(null)} />
                     ) : (
-                      <button type="button" onClick={() => setOpenTerms(p.id)} title="Kliknij, aby rozwinąć" className="line-clamp-3 text-left text-neutral-700 hover:text-neutral-900">
-                        {b.terms || <span className="text-neutral-400">— brak ustaleń —</span>}
+                      <button type="button" onClick={() => setOpenTerms(p.id)} title="Kliknij, aby rozwinąć" className="line-clamp-3 text-left text-foreground/80 hover:text-foreground">
+                        {b.terms || <span className="text-muted-foreground/70">— brak ustaleń —</span>}
                       </button>
                     )}
                   </TableCell>
                   <TableCell className="px-2 py-2"><Input type="number" step="1000" aria-label={`H1: ${p.name}`} disabled={!canEdit} className={`${cellInput} text-right tabular-nums`} value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} /></TableCell>
                   <TableCell className="px-2 py-2"><Input type="number" step="1000" aria-label={`H2: ${p.name}`} disabled={!canEdit} className={`${cellInput} text-right tabular-nums`} value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} /></TableCell>
                   <TableCell className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{formatMoney(contract)}</TableCell>
-                  <TableCell className="whitespace-nowrap px-3 py-3 text-right tabular-nums"><a href={`#budzety/${p.id}`} className="underline decoration-neutral-400">{formatMoney(planned)}</a></TableCell>
+                  <TableCell className="whitespace-nowrap px-3 py-3 text-right tabular-nums"><a href={`#budzety/${p.id}`} className="underline decoration-muted-foreground">{formatMoney(planned)}</a></TableCell>
                   <TableCell className={`whitespace-nowrap px-3 py-3 text-right tabular-nums ${diffClass(diff)}`}>{contract || planned ? formatMoney(diff) : '—'}</TableCell>
                   <TableCell className="px-2 py-2">
                     <SelectField aria-label={`Sposób rozliczenia: ${p.name}`} disabled={!canEdit} className={`w-full ${cellInput}`} placeholder="—" value={b.method} onChange={(v) => set({ method: v })} options={SETTLEMENT_METHODS} />

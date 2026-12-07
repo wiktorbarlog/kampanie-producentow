@@ -1,12 +1,14 @@
 import { UserIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { ROLES } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
+import { THEMES, setTheme, useTheme } from '@/lib/theme'
 
 /** Ikona konta: imię, rola, Użytkownicy i Wyloguj. Użytkownicy nie zajmują miejsca w głównym pasku. */
 export function AccountMenu() {
   const { user, logout } = useAuth()
+  const { theme } = useTheme()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" size="icon-lg" className="rounded-full" aria-label={`Konto: ${user.name}`} />}>
@@ -18,6 +20,17 @@ export function AccountMenu() {
             <span className="block font-medium text-foreground">{user.name}</span>
             <span className="block text-xs font-normal">{user.email} · {ROLES[user.role].label}</span>
           </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Motyw</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+            {THEMES.map((t) => (
+              <DropdownMenuRadioItem key={t.value} value={t.value}>
+                {t.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => { window.location.hash = 'uzytkownicy' }}>Użytkownicy</DropdownMenuItem>

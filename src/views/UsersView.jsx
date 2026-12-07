@@ -20,9 +20,9 @@ export function UsersView() {
       <PageTitle title="Użytkownicy">{canEdit && <Button onClick={() => setAdding(true)}>Dodaj użytkownika</Button>}</PageTitle>
       <dl className="mb-6 grid gap-2 text-sm sm:grid-cols-2">
         {Object.entries(ROLES).map(([id, r]) => (
-          <div key={id} className="rounded-lg border border-neutral-300 p-3">
+          <div key={id} className="rounded-lg border border-border p-3">
             <dt className="font-semibold">{r.label}</dt>
-            <dd className="text-neutral-600">{r.hint}</dd>
+            <dd className="text-muted-foreground">{r.hint}</dd>
           </div>
         ))}
       </dl>
@@ -64,7 +64,7 @@ export function UsersView() {
           <Field label="Rola">
             <SelectField defaultValue="viewer" options={Object.entries(ROLES).map(([id, r]) => ({ value: id, label: r.label }))} />
           </Field>
-          <p className="rounded-md border border-dashed border-neutral-400 p-3 text-sm text-neutral-600">W makiecie zaproszenie nie jest wysyłane. Docelowo użytkownik dostanie e-mail z linkiem do ustawienia hasła.</p>
+          <p className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">W makiecie zaproszenie nie jest wysyłane. Docelowo użytkownik dostanie e-mail z linkiem do ustawienia hasła.</p>
         </div>
       </Drawer>
     </>
