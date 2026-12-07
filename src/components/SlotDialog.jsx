@@ -45,7 +45,7 @@ export function SlotDialog({ slot, onClose }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent className="gap-5 rounded-2xl p-7.5 sm:max-w-130 sm:p-10">
         <DialogHeader>
           <DialogTitle>{formatLabel(slot.formatId)} · pozycja {slot.position}</DialogTitle>
         </DialogHeader>

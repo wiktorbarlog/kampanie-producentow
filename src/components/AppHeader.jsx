@@ -4,8 +4,8 @@ import { APP_NAME, LOGO_SRC, NAV } from '@/config/variant'
 
 export function AppHeader({ route, year, onYearChange }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-6">
+    <header className="sticky top-0 z-40 border-b border-border-subtle bg-header backdrop-blur-md">
+      <div className="mx-auto flex min-h-header max-w-app flex-wrap items-center gap-x-6 gap-y-3 px-page py-3">
         <a href="#kalendarz" aria-label={`${APP_NAME}: strona startowa`} className="block rounded-md">
           <img src={LOGO_SRC} alt="" className="h-8 w-auto dark:invert" />
         </a>
@@ -16,7 +16,7 @@ export function AppHeader({ route, year, onYearChange }) {
                 <a
                   href={`#${item.id}`}
                   aria-current={route === item.id ? 'page' : undefined}
-                  className={`block rounded-md px-3 py-2 text-sm ${route === item.id ? 'bg-foreground text-background' : 'hover:bg-muted'}`}
+                  className={`block rounded-md px-3 py-2 text-ui font-medium ${route === item.id ? 'bg-foreground text-background' : 'text-foreground hover:bg-accent'}`}
                 >
                   {item.label}
                 </a>

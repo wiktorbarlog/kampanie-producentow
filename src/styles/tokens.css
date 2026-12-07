@@ -168,10 +168,12 @@
   --occ-full: var(--ds-pad-amber);
   --occ-conflict: var(--ds-orange-500);
   --today: var(--ds-orange-500);                   /* linia „dziś”, 2px */
+  --conflict: var(--ds-orange-100);                /* [+] 07.12 tło karty i padu kolizji */
+  --conflict-foreground: var(--ds-orange-800);     /* [+] tekst na tle kolizji (5.7:1) */
 
   /* Różnica budżetu */
   --diff-negative: var(--ds-orange-800);           /* < 0 */
-  --diff-positive: var(--ds-gray-800);             /* > 0: kolor tekstu + znak „+” */
+  --diff-positive: #286e45;                        /* [+] 07.12 > 0: zieleń jak w panelu managera (6.2:1 na bieli, 5.1:1 na karcie) */
 
   /* Paleta producentów: 14 barw, każda ≥ 5:1 z białym tekstem 12 px.
      Przypisanie: indeks = pozycja producenta (sortowanie po id) mod 14. */
@@ -273,8 +275,10 @@
   --phase-warn-foreground: #ff9a5c;
 
   --occ-empty: #ffffff0f;
+  --conflict: #3a1d0c;
+  --conflict-foreground: #ffb78a;  /* 9.1:1 */
   --diff-negative: #ff9a5c;
-  --diff-positive: #ececea;
+  --diff-positive: #6cc690;  /* 8.7:1 na tle, 7.7:1 na karcie */
 
   /* Producenci: biały tekst zostaje. Dwa najciemniejsze kolory rozjaśnione, żeby nie znikały na ciemnym tle. */
   --producer-1: #2f45c9;   /* biały tekst 7.5:1 */
@@ -434,6 +438,8 @@
   --color-occ-full: var(--occ-full);
   --color-occ-conflict: var(--occ-conflict);
   --color-today: var(--today);
+  --color-conflict: var(--conflict);
+  --color-conflict-foreground: var(--conflict-foreground);
   --color-diff-negative: var(--diff-negative);
   --color-diff-positive: var(--diff-positive);
   --color-producer-1: var(--producer-1);

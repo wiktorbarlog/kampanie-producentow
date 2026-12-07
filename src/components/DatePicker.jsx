@@ -25,7 +25,7 @@ export function DatePicker({ value, defaultValue, onChange, id, disabled, classN
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button id={id} variant="outline" disabled={disabled} className={`justify-start font-normal ${className}`} aria-label={props['aria-label']}>
+          <Button id={id} variant="ghost" disabled={disabled} data-slot="input" className={`justify-start rounded-sm bg-field pl-[15px] text-sm font-normal hover:bg-accent ${className}`} aria-label={props['aria-label']}>
             <CalendarIcon />
             {current ? formatDate(current) : <span className="text-muted-foreground">Wybierz datę</span>}
           </Button>

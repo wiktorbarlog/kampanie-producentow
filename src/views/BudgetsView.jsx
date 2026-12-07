@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
 import { ProducerChip, producerFill } from '@/components/ProducerChip'
-import { InvoicePill, Stats } from '@/components/Stats'
+import { InvoicePill, StatusPill } from '@/components/Pills'
+import { StatStrip } from '@/components/StatStrip'
 import { SelectField } from '@/components/SelectField'
 import { Button } from '@/components/ui/button'
 import { SettledToggle } from '@/components/SettledToggle'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Box, StatusTag } from '@/components/ui-lofi'
+import { Box } from '@/components/ui-lofi'
 import { INVOICE_STATUSES, SETTLEMENT_METHODS } from '@/config/variant'
 import { campaigns, models, producers } from '@/data/mock'
 import { useAuth } from '@/lib/auth'
@@ -27,7 +28,7 @@ function YearStrip({ year, list, producerId, onOpen }) {
   const pct = (iso) => Math.min(100, Math.max(0, ((dayNumber(iso) - start) / days) * 100))
   return (
     <div className="mb-4 rounded-md border border-border">
-      <div className="grid grid-cols-12 border-b border-border text-[11px] uppercase text-muted-foreground">
+      <div className="grid grid-cols-12 border-b border-border text-label uppercase text-muted-foreground">
         {MONTHS.map((m) => <span key={m} className="border-l border-dashed border-border px-1 py-1 first:border-l-0">{m}</span>)}
       </div>
       <div className="grid gap-1 py-2">
@@ -40,7 +41,7 @@ function YearStrip({ year, list, producerId, onOpen }) {
                 type="button"
                 onClick={() => onOpen(c)}
                 title={`${c.name} · ${formatDate(c.start)}–${formatDate(c.end)}`}
-                className="absolute h-6 truncate rounded px-1.5 text-left text-xs font-medium text-white"
+                className="absolute h-6 truncate rounded px-1.5 text-left text-caption font-medium text-white"
                 style={{ left: `${left}%`, width: `${width}%`, background: producerColor(producerId) }}
               >
                 {c.name}
@@ -75,7 +76,7 @@ export function BudgetsView({ year, producerId }) {
 
   return (
     <>
-      <nav aria-label="Producenci" className="-mx-4 mb-6 overflow-x-auto px-3 pb-1 md:-mx-1 md:px-0">
+      <nav aria-label="Producenci" className="-mx-1 mb-6 overflow-x-auto pb-1">
         <ul className="flex gap-1.5 p-1">
           {sorted.map((x) => (
             <li key={x.id} className="flex-none">
@@ -94,7 +95,7 @@ export function BudgetsView({ year, producerId }) {
 
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <div className="mr-auto">
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold"><ProducerChip id={p.id} className="px-3.5 py-1" /> {year}</h1>
+          <h1 className="flex flex-wrap items-center gap-2 text-h1"><ProducerChip id={p.id} className="px-3.5 py-1" /> {year}</h1>
           <p className="text-sm text-muted-foreground">
             {p.segment}
             {parent && <> · marka w grupie <a className="underline" href={`#budzety/${parent.id}`}>{parent.name}</a>, budżet w umowie grupy</>}
@@ -104,7 +105,7 @@ export function BudgetsView({ year, producerId }) {
         {canEdit && <Button onClick={() => setEditing('new')}>+ Media plan</Button>}
       </div>
 
-      <Stats
+      <StatStrip
         items={[
           { label: `Umowa ${year}`, value: formatMoney(contract), note: `H1 ${formatMoney(+b.h1 || 0)} · H2 ${formatMoney(+b.h2 || 0)}` },
           { label: 'W media planach', value: formatMoney(planned), note: `${list.length} kampanii${children.length ? ` · marki grupy +${formatMoney(groupPlanned)}` : ''}` },
@@ -127,7 +128,7 @@ export function BudgetsView({ year, producerId }) {
                       <span className="tabular-nums text-muted-foreground">{formatDate(c.start)} – {formatDate(c.end)}</span>
                     </span>
                     <span className="flex items-center gap-3 sm:justify-end">
-                      <StatusTag status={c.status} />
+                      <StatusPill status={c.status} />
                       <span className="tabular-nums">{formatMoney(c.cost)}</span>
                     </span>
                   </button>
@@ -149,17 +150,17 @@ export function BudgetsView({ year, producerId }) {
         <div className="grid gap-6">
           <Box title={`Rozliczenie ${year}`}>
             <fieldset disabled={!canEdit} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
-              <label htmlFor="b-h1" className="text-xs uppercase text-muted-foreground">H1</label>
+              <label htmlFor="b-h1" className="text-label uppercase text-muted-foreground">H1</label>
               <Input id="b-h1" type="number" step="1000" value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} />
-              <label htmlFor="b-h2" className="text-xs uppercase text-muted-foreground">H2</label>
+              <label htmlFor="b-h2" className="text-label uppercase text-muted-foreground">H2</label>
               <Input id="b-h2" type="number" step="1000" value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} />
-              <label htmlFor="b-method" className="text-xs uppercase text-muted-foreground">Rozliczenie</label>
+              <label htmlFor="b-method" className="text-label uppercase text-muted-foreground">Rozliczenie</label>
               <SelectField id="b-method" placeholder="—" value={b.method} onChange={(v) => set({ method: v })} options={SETTLEMENT_METHODS} />
-              <label htmlFor="b-inv" className="text-xs uppercase text-muted-foreground">Faktura</label>
+              <label htmlFor="b-inv" className="text-label uppercase text-muted-foreground">Faktura</label>
               <SelectField id="b-inv" value={b.invoiceStatus} onChange={(v) => set({ invoiceStatus: v })} options={INVOICE_STATUSES} />
-              <label htmlFor="b-no" className="text-xs uppercase text-muted-foreground">Nr faktury</label>
+              <label htmlFor="b-no" className="text-label uppercase text-muted-foreground">Nr faktury</label>
               <Input id="b-no" value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
-              <span className="text-xs uppercase text-muted-foreground">Wyniki</span>
+              <span className="text-label uppercase text-muted-foreground">Wyniki</span>
               <span>
                 <SettledToggle label="Wyniki" disabled={!canEdit} checked={b.resultsSettled} onChange={(v) => set({ resultsSettled: v })} />
               </span>

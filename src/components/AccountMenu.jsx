@@ -18,7 +18,7 @@ export function AccountMenu() {
         <DropdownMenuGroup>
           <DropdownMenuLabel>
             <span className="block font-medium text-foreground">{user.name}</span>
-            <span className="block text-xs font-normal">{user.email} · {ROLES[user.role].label}</span>
+            <span className="block text-caption font-normal">{user.email} · {ROLES[user.role].label}</span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -26,7 +26,7 @@ export function AccountMenu() {
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             Motyw
-            <span className="ml-auto pl-3 text-xs text-muted-foreground">{THEMES.find((t) => t.value === theme).label}</span>
+            <span className="ml-auto pl-3 text-caption text-muted-foreground">{THEMES.find((t) => t.value === theme).label}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>

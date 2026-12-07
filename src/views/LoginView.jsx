@@ -27,7 +27,7 @@ export function LoginView() {
       <div className="w-full max-w-sm">
         <img src={LOGO_SRC} alt={APP_NAME} className="mx-auto mb-6 h-12 w-auto dark:invert" />
         <form onSubmit={submit} noValidate className="grid gap-4 rounded-lg border border-border bg-background p-6">
-          <h1 className="text-xl font-semibold">Zaloguj się</h1>
+          <h1 className="text-h2 font-semibold">Zaloguj się</h1>
           <Field label="E-mail">
             <Input type="email" autoComplete="username" required className="h-10" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>

@@ -3,7 +3,8 @@ import { MediaPlanEditor } from '@/components/MediaPlanEditor'
 import { producerFill } from '@/components/ProducerChip'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { PageTitle, PromotionTag, StatusTag } from '@/components/ui-lofi'
+import { StatusPill } from '@/components/Pills'
+import { PageTitle, PromotionTag } from '@/components/ui-lofi'
 import { campaigns } from '@/data/mock'
 import { useAuth } from '@/lib/auth'
 import { producerById } from '@/lib/data'
@@ -45,7 +46,7 @@ export function MediaPlansView({ openId }) {
                     <button type="button" onClick={() => setEditing(c)} aria-label={`Otwórz media plan: ${c.name}`} className="absolute inset-0 rounded-md" />
                     <span className="font-medium">{c.name}</span>
                     <span className="tabular-nums text-muted-foreground">{formatDate(c.start)} – {formatDate(c.end)}</span>
-                    <StatusTag status={c.status} />
+                    <StatusPill status={c.status} />
                     <PromotionTag promotion={c.promotion} />
                     <span className="tabular-nums md:text-right">{formatMoney(c.cost)}</span>
                   </div>

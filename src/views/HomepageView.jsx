@@ -1,93 +1,24 @@
-import { createContext, useContext, useState } from 'react'
+import { useState } from 'react'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
+import { AddSlotPad, SlotGrid, SlotPad } from '@/components/SlotPads'
 import { producerFill } from '@/components/ProducerChip'
 import { Segmented } from '@/components/Segmented'
 import { SlotDialog } from '@/components/SlotDialog'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/DatePicker'
-import { Box, PageTitle, PromotionTag } from '@/components/ui-lofi'
+import { Box, PageTitle } from '@/components/ui-lofi'
 import { FORMATS, HALVES, TOP3_CLASSES, TOP3_SEASONS } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
-import { activeOn, campaignById, laneKey, modelName, placementLabel, producerById, producerColor } from '@/lib/data'
+import { activeOn, campaignById, laneKey, placementLabel, producerById } from '@/lib/data'
 import { addDays, formatDate, formatShortDate, todayIso } from '@/lib/format'
 import { useStore } from '@/lib/store'
 
-// Otwieranie szczegółów nad stroną główną, bez przechodzenia do innej zakładki.
-const OpenContext = createContext(() => {})
 const label = (id) => FORMATS.find((f) => f.id === id).label
 
-function Pad({ position, items, compact = false, formatId }) {
-  const { canEdit } = useAuth()
-  const open = useContext(OpenContext)
-  const simple = FORMATS.find((f) => f.id === formatId)?.simple
-  if (items.length === 0 && compact) {
-    if (!canEdit) {
-      return (
-        <div className="min-h-20 rounded-lg border border-dashed border-border bg-muted/50 p-2 text-xs text-muted-foreground">
-          P{position}
-          <span className="block">Wolne</span>
-        </div>
-      )
-    }
-    return (
-      <button type="button" aria-label={`Pozycja ${position}: wolna, przypisz`} className="min-h-20 rounded-lg border border-dashed border-border bg-muted/50 p-2 text-left text-xs text-muted-foreground">
-        P{position}
-        <span className="block">Wolne</span>
-      </button>
-    )
-  }
-  if (items.length === 0) {
-    return (
-      <div className={`flex flex-col items-start justify-between gap-2 rounded-lg border border-dashed border-border bg-muted/50 p-3 ${compact ? 'min-h-20' : 'min-h-28'}`}>
-        <span className="text-xs text-muted-foreground">P{position} · Wolne</span>
-        {canEdit && (
-          <Button variant="outline" size="sm" onClick={() => simple && open({ formatId, position })}>
-            Przypisz
-          </Button>
-        )}
-      </div>
-    )
-  }
-  const conflict = items.length > 1
-  const p = items[0]
-  const c = campaignById[p.campaignId]
-  const draft = c?.status === 'Szkic' || c?.status === 'Do akceptacji'
-  // Karta wypełniona kolorem producenta. Szkic: przerywana obwódka w tym kolorze. Kolizja: szara z grubą ramką.
-  const filled = !conflict && !draft
-  const color = producerColor(p.producerId)
-  const muted = filled ? 'text-white/85' : 'text-muted-foreground'
+function Section({ title, count, capacity, children }) {
   return (
-    <div
-      className={`relative flex min-w-0 flex-col items-start gap-1 rounded-lg p-3 text-left hover:opacity-90 ${compact ? 'min-h-20' : 'min-h-28'} ${conflict ? 'border-2 border-foreground bg-muted' : draft ? 'border-2 border-dashed bg-background' : 'text-white'}`}
-      style={filled ? { background: color } : draft ? { borderColor: color } : undefined}
-    >
-      {/* Cała karta jest klikalna. Ikona „i” leży nad przyciskiem, bo przycisków nie wolno zagnieżdżać. */}
-      <button
-        type="button"
-        onClick={() => open({ formatId, position, placement: p })}
-        aria-label={`Pozycja ${position}: ${items.map((x) => producerById[x.producerId].name).join(', ')}`}
-        className="absolute inset-0 rounded-lg"
-      />
-      <span className={`text-xs ${muted}`}>P{position}{conflict && ' · Kolizja'}</span>
-      <strong className="max-w-full truncate text-sm font-semibold">{items.map((x) => producerById[x.producerId].name).join(' / ')}</strong>
-      {!compact && (
-        <>
-          <span className={`max-w-full truncate text-xs ${muted}`}>{modelName(p) || c?.name}</span>
-          <span className={`text-xs tabular-nums ${muted}`}>{formatShortDate(p.start)}–{formatShortDate(p.end)}{draft && ` · ${c.status}`}</span>
-          {c && <PromotionTag promotion={c.promotion} inverted={filled} />}
-        </>
-      )}
-    </div>
-  )
-}
-
-function Section({ title, count, capacity, children, action }) {
-  return (
-    <Box title={title} aside={<span className="text-sm tabular-nums text-muted-foreground">{count}/{capacity}{count >= capacity ? ' · brak wolnych pozycji' : ''}</span>}>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
-        {children}
-        {action}
-      </div>
+    <Box title={title} aside={<span className="font-mono text-num text-muted-foreground">{count}/{capacity}{count >= capacity ? ' · brak wolnych pozycji' : ''}</span>}>
+      <SlotGrid>{children}</SlotGrid>
     </Box>
   )
 }
@@ -113,27 +44,24 @@ export function HomepageView() {
   const occupied = (formatId, extra = {}) =>
     new Set(active.filter((p) => p.formatId === formatId && p.position != null && Object.entries(extra).every(([k, v]) => p[k] === v)).map(laneKey)).size
 
+  // Pad otwiera szczegóły nad stroną. Wolny pad: przypisanie działa w prostych formatach (producent + model).
+  const padOpen = (formatId) => ({ position, placement }) => {
+    if (placement || FORMATS.find((f) => f.id === formatId)?.simple) open({ formatId, position, placement })
+  }
+  const pad = (formatId, position, items, compact = false) => (
+    <SlotPad key={position} position={position} items={items} compact={compact} canAssign={canEdit} onOpen={padOpen(formatId)} />
+  )
+
   const carousel = (formatId, title, cap, extendable) => (
-    <Section
-      title={title}
-      count={occupied(formatId)}
-      capacity={cap}
-      action={
-        !canEdit ? null : extendable ? (
-          <button type="button" onClick={() => setCapacity((c) => ({ ...c, [formatId]: c[formatId] + 1 }))} className="min-h-28 rounded-lg border border-dashed border-border text-sm text-foreground/80">
-            + Dodaj pozycję
-          </button>
-        ) : (
-          <button type="button" disabled title="Branding ma maksymalnie 8 pozycji." className="min-h-28 cursor-not-allowed rounded-lg border border-dashed border-border text-sm text-muted-foreground/70">
-            + Dodaj pozycję
-            <span className="block text-xs">maks. 8 pozycji</span>
-          </button>
-        )
-      }
-    >
-      {Array.from({ length: cap }, (_, i) => (
-        <Pad key={i} formatId={formatId} position={i + 1} items={at(formatId, i + 1)} />
-      ))}
+    <Section title={title} count={occupied(formatId)} capacity={cap}>
+      {Array.from({ length: cap }, (_, i) => pad(formatId, i + 1, at(formatId, i + 1)))}
+      {canEdit && (
+        <AddSlotPad
+          extendable={extendable}
+          onAdd={() => setCapacity((c) => ({ ...c, [formatId]: c[formatId] + 1 }))}
+          limitHint="Branding ma maksymalnie 8 pozycji."
+        />
+      )}
     </Section>
   )
 
@@ -152,10 +80,9 @@ export function HomepageView() {
       </PageTitle>
       <p className="-mt-4 mb-6 text-sm text-muted-foreground">Stan strony głównej na {formatDate(date)}.</p>
 
-      <OpenContext.Provider value={open}>
       <div className="grid gap-6">
         {carousel('branding', label('branding'), 8, false)}
-        <Box title={label('badge')} aside={<span className="text-sm text-muted-foreground">{badges.length} kampanii</span>}>
+        <Box title={label('badge')} aside={<span className="font-mono text-num text-muted-foreground">{badges.length} kampanii</span>}>
           <ul className="flex flex-wrap gap-2">
             {badges.map((b) => (
               <li key={b.id}>
@@ -169,7 +96,7 @@ export function HomepageView() {
 
         <Box title={label('top3')} aside={<span className="text-sm text-muted-foreground">9 rankingów × 3 pozycje</span>}>
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-2 text-sm">
+            <table className="w-full min-w-180 table-fixed border-separate border-spacing-2 text-sm">
               <thead>
                 <tr>
                   <th className="w-28" />
@@ -184,10 +111,10 @@ export function HomepageView() {
                     <th className="text-left align-top font-medium">{season}</th>
                     {TOP3_CLASSES.map((cls) => (
                       <td key={cls} className="align-top">
-                        <div className="mb-1 text-xs tabular-nums text-muted-foreground">{occupied('top3', { top3Class: cls, top3Season: season })}/3</div>
+                        <div className="mb-1 font-mono text-num text-muted-foreground">{occupied('top3', { top3Class: cls, top3Season: season })}/3</div>
                         <div className="grid grid-cols-3 gap-1">
                           {[1, 2, 3].map((pos) => (
-                            <Pad key={pos} compact formatId="top3" position={pos} items={at('top3', pos, { top3Class: cls, top3Season: season })} />
+                            pad('top3', pos, at('top3', pos, { top3Class: cls, top3Season: season }), true)
                           ))}
                         </div>
                       </td>
@@ -200,10 +127,10 @@ export function HomepageView() {
           <div className="grid gap-3 md:hidden">
             <Segmented label="Klasa" options={TOP3_CLASSES.map((v) => ({ value: v, label: v }))} value={top3Class} onChange={setTop3Class} />
             <Segmented label="Sezon" options={TOP3_SEASONS.map((v) => ({ value: v, label: v }))} value={top3Season} onChange={setTop3Season} />
-            <div className="text-xs tabular-nums text-muted-foreground">{occupied('top3', { top3Class, top3Season })}/3</div>
+            <div className="font-mono text-num text-muted-foreground">{occupied('top3', { top3Class, top3Season })}/3</div>
             <div className="grid gap-3">
               {[1, 2, 3].map((pos) => (
-                <Pad key={pos} formatId="top3" position={pos} items={at('top3', pos, { top3Class, top3Season })} />
+                pad('top3', pos, at('top3', pos, { top3Class, top3Season }))
               ))}
             </div>
           </div>
@@ -211,13 +138,13 @@ export function HomepageView() {
 
         {carousel('new', label('new'), capacity.new, true)}
         {carousel('value', label('value'), capacity.value, true)}
-        <Box title="Do rozmieszczenia" aside={<span className="text-sm text-muted-foreground">{unplaced.length}</span>}>
+        <Box title="Do rozmieszczenia" aside={<span className="font-mono text-num text-muted-foreground">{unplaced.length}</span>}>
           {unplaced.length === 0 ? (
             <p className="text-sm text-muted-foreground">Wszystkie rezerwacje w tym dniu mają pozycję.</p>
           ) : (
             <ul className="grid gap-2">
               {unplaced.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-md border border-border p-3 text-sm">
+                <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-lg bg-background p-3 text-sm">
                   <span className="mr-auto">
                     <strong className="font-medium">{producerById[p.producerId].name}</strong> · {placementLabel(p)} · {formatShortDate(p.start)}–{formatShortDate(p.end)}
                   </span>
@@ -228,7 +155,6 @@ export function HomepageView() {
           )}
         </Box>
       </div>
-      </OpenContext.Provider>
       {campaign && <MediaPlanEditor campaign={campaign} onClose={() => setCampaign(null)} />}
       {slot && <SlotDialog key={`${slot.formatId}-${slot.position}`} slot={slot} onClose={() => setSlot(null)} />}
     </>

@@ -12,7 +12,7 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <App />
       </AuthProvider>
-      <Toaster position="bottom-center" />
+      <Toaster position="bottom-center" duration={2400} offset={18} />
     </TooltipProvider>
   </StrictMode>,
 )

@@ -6,7 +6,7 @@ import { PROMOTION_TYPES } from '@/config/variant'
 export function PageTitle({ title, children }) {
   return (
     <div className="mb-6 flex flex-wrap items-center gap-3">
-      <h1 className="mr-auto text-2xl font-semibold">{title}</h1>
+      <h1 className="mr-auto text-h1">{title}</h1>
       {children}
     </div>
   )
@@ -14,10 +14,11 @@ export function PageTitle({ title, children }) {
 
 export function Box({ title, aside, children, className = '' }) {
   return (
-    <section className={`rounded-lg border border-border p-4 ${className}`}>
+    // Karta (components.md §2.4): tło card, bez ramki i cienia. Pola w karcie dostają tło field-on-card.
+    <section className={`rounded-xl bg-card p-card text-card-foreground **:data-[slot=input]:bg-field-on-card **:data-[slot=textarea]:bg-field-on-card **:data-[slot=select-trigger]:bg-field-on-card **:data-[slot=input-group]:bg-field-on-card ${className}`}>
       {(title || aside) && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          {title && <h2 className="mr-auto font-semibold">{title}</h2>}
+        <div className="mb-[15px] flex flex-wrap items-center gap-2">
+          {title && <h2 className="mr-auto text-h3">{title}</h2>}
           {aside}
         </div>
       )}
@@ -29,15 +30,10 @@ export function Box({ title, aside, children, className = '' }) {
 export function Field({ label, children }) {
   return (
     <label className="grid gap-1.5 text-sm">
-      <span className="text-muted-foreground">{label}</span>
+      <span className="text-label text-muted-foreground uppercase">{label}</span>
       {children}
     </label>
   )
-}
-
-export function StatusTag({ status }) {
-  const draft = status === 'Szkic' || status === 'Do akceptacji'
-  return <Badge variant={draft ? 'outline' : 'secondary'} className={draft ? 'border-dashed' : ''}>{status}</Badge>
 }
 
 /** Typ kampanii z ikoną „i”. Podpowiedź otwiera się po kliknięciu lub tapnięciu. */

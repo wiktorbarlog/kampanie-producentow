@@ -52,12 +52,12 @@ export const campaigns = [
   { id: 'c-fluxora', producerId: 'fluxora', name: 'Fluxora – zima', status: 'W realizacji', cost: 29500, start: '2026-11-01', end: '2026-12-15', package: 'Pakiet indywidualny', promotion: { type: 'contest', prize: '15 × voucher 250 USD na wyjazd' } },
   { id: 'c-orbiqa', producerId: 'orbiqa', name: 'Orbiqa – zima', status: 'Do akceptacji', cost: 28000, start: '2026-11-20', end: '2027-01-31', package: 'Pakiet podstawowy', promotion: { type: 'cashback_external', prize: 'Zwrot 200 USD od producenta' } },
   { id: 'c-draxium', producerId: 'draxium', name: 'Draxium – zima', status: 'W realizacji', cost: 27000, start: '2026-10-01', end: '2026-12-31', package: 'Pakiet indywidualny', promotion: { type: 'cashback_external', prize: 'Zwrot od producenta' } },
-  { id: 'c-trivolt', producerId: 'trivolt', name: 'Trivolt – zima', status: 'Szkic', cost: 33000, start: '2026-12-01', end: '2027-01-15', package: 'Pakiet indywidualny', promotion: { type: 'discount', discountKind: 'code', discountCode: 'TRIVOLT10' } },
+  { id: 'c-trivolt', producerId: 'trivolt', name: 'Trivolt – zima', status: 'Szkic', cost: 33000, start: '2026-12-01', end: '2027-01-15', package: 'Pakiet indywidualny', promotion: { type: 'discount', discountKind: 'code', discountCode: 'TRIVOLT10' }, usage: [{ label: 'Kod TRIVOLT10', used: 4200, pool: 5000 }] },
   { id: 'c-kyvera', producerId: 'kyvera', coProducerIds: ['plexio'], name: 'Kyvera i Plexio – zima', status: 'Zaakceptowany', cost: 13200, start: '2026-11-01', end: '2026-12-31', package: 'Pakiet podstawowy', promotion: { type: 'none' } },
   { id: 'c-lumivo', producerId: 'lumivo', name: 'Lumivo – jesień', status: 'Zakończony', cost: 29000, start: '2026-10-15', end: '2026-11-30', package: 'Pakiet indywidualny', promotion: { type: 'contest', prize: '30 × karta paliwowa 150 USD' } },
   { id: 'c-quorvex', producerId: 'quorvex', name: 'Quorvex – zima', status: 'Zaakceptowany', cost: 59000, start: '2026-12-01', end: '2027-01-31', package: 'VIP', promotion: { type: 'gift', prize: 'Zestaw gadżetów' } },
   { id: 'c-vantrel', producerId: 'vantrel', name: 'Vantrel – grudzień', status: 'Do akceptacji', cost: 3000, start: '2026-12-05', end: '2026-12-31', package: 'Pakiet podstawowy', promotion: { type: 'contest', prize: '5 × karta paliwowa 60 USD' } },
-  { id: 'c-mavrion', producerId: 'mavrion', name: 'Mavrion – zima', status: 'W realizacji', cost: 12000, start: '2026-11-01', end: '2026-12-31', package: 'Pakiet podstawowy', promotion: { type: 'discount', discountKind: 'percent', discountValue: 10 } },
+  { id: 'c-mavrion', producerId: 'mavrion', name: 'Mavrion – zima', status: 'W realizacji', cost: 12000, start: '2026-11-01', end: '2026-12-31', package: 'Pakiet podstawowy', promotion: { type: 'discount', discountKind: 'percent', discountValue: 10 }, usage: [{ label: 'Rabat 10%', used: 6300, pool: 6000 }] },
 ]
 
 const homepagePlacements = [

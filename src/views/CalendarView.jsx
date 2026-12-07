@@ -1,12 +1,14 @@
 import { useState } from 'react'
+import { ConflictCard } from '@/components/ConflictCard'
+import { FormatLane, LANE_LABEL_W } from '@/components/FormatLane'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
 import { Segmented } from '@/components/Segmented'
 import { SlotDialog } from '@/components/SlotDialog'
 import { Box, PageTitle } from '@/components/ui-lofi'
 import { FORMATS, HALVES, TOP3_CLASSES, TOP3_SEASONS } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
-import { campaignById, modelName, placementLabel, positionConflicts, producerById, producerColor } from '@/lib/data'
-import { formatShortDate, todayIso } from '@/lib/format'
+import { campaignById, placementLabel, positionConflicts, producerById } from '@/lib/data'
+import { todayIso } from '@/lib/format'
 import { useStore } from '@/lib/store'
 
 const MONTHS = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru']
@@ -18,79 +20,12 @@ const QUARTERS = [
 ]
 
 const dayNumber = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5
-const isDraft = (c) => c?.status === 'Szkic' || c?.status === 'Do akceptacji'
-const LABEL_W = 'w-36 md:w-48'
-
-/** Pasek w osi czasu. Kliknięcie otwiera edycję nad kalendarzem, bez zmiany zakładki. */
-function Bar({ p, r, scale, onOpen }) {
-  const { pct, total } = scale
-  const c = campaignById[p.campaignId]
-  const left = Math.max(0, pct(p.start))
-  const right = Math.min(100, pct(p.end) + 100 / total)
-  const name = producerById[p.producerId]?.name ?? '?'
-  const model = modelName(p)
-  const text = !p.campaignId && model ? `${name} · ${model}` : name
-  const color = producerColor(p.producerId)
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(p)}
-      title={`${text}${c ? ` · ${c.name}` : ''} · ${formatShortDate(p.start)}–${formatShortDate(p.end)}${isDraft(c) ? ` · ${c.status}` : ''}`}
-      className="absolute h-6 truncate rounded px-1.5 text-left text-xs font-medium"
-      style={{
-        left: `${left}%`,
-        width: `${right - left}%`,
-        top: 6 + r * 28,
-        ...(isDraft(c) ? { background: 'var(--background)', color: 'var(--foreground)', border: `1.5px dashed ${color}` } : { background: color, color: 'white' }),
-      }}
-    >
-      {text}
-    </button>
-  )
-}
-
-function Track({ items, stacked = false, scale, onOpen }) {
-  const { pct, today, from, to } = scale
-  const rows = []
-  const placed = items
-    .slice()
-    .sort((a, b) => a.start.localeCompare(b.start))
-    .map((p) => {
-      let r = stacked ? rows.findIndex((end) => end < p.start) : 0
-      if (stacked && r < 0) r = rows.push(p.end) - 1
-      else if (stacked) rows[r] = p.end
-      return { p, r }
-    })
-  const height = stacked ? Math.max(1, rows.length) * 28 + 8 : 36
-  return (
-    <div className="relative flex-1 border-l border-border" style={{ height }}>
-      {placed.map(({ p, r }) => <Bar key={p.id} p={p} r={r} scale={scale} onOpen={onOpen} />)}
-      {today >= from && today <= to && <i aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 bg-foreground" style={{ left: `${pct(today)}%` }} />}
-    </div>
-  )
-}
-
-function Row({ label, sub, onLabel, indent = 0, ...track }) {
-  return (
-    <div className="flex border-t border-border">
-      <div className={`sticky left-0 z-10 flex-none bg-background py-2 pr-2 text-sm ${LABEL_W}`} style={{ paddingLeft: 8 + indent * 16 }}>
-        {onLabel ? (
-          <button type="button" onClick={onLabel} className="text-left underline decoration-border underline-offset-2 hover:decoration-foreground">{label}</button>
-        ) : (
-          <div>{label}</div>
-        )}
-        {sub && <div className="text-xs text-muted-foreground">{sub}</div>}
-      </div>
-      <Track {...track} />
-    </div>
-  )
-}
 
 function GroupTitle({ children, aside }) {
   return (
-    <div className="sticky left-0 flex items-center gap-2 border-t border-border bg-muted px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+    <div className="sticky left-0 flex items-center gap-2 border-t border-border-subtle bg-card px-2 py-2 text-label font-medium text-muted-foreground uppercase">
       {children}
-      {aside && <span className="font-normal normal-case tracking-normal text-muted-foreground">{aside}</span>}
+      {aside && <span className="font-normal normal-case">{aside}</span>}
     </div>
   )
 }
@@ -98,16 +33,16 @@ function GroupTitle({ children, aside }) {
 /** Zwijana grupa. Poziom 0: format, 1: klasa TOP 3, 2: sezon. */
 function Fold({ title, aside, open = false, level = 0, children }) {
   const styles = [
-    'border-t border-border bg-muted text-xs font-semibold uppercase tracking-wide text-muted-foreground',
-    'border-t border-border bg-muted/50 text-sm font-medium',
-    'border-t border-border bg-background text-sm',
+    'border-t border-border-subtle bg-card text-label font-medium text-muted-foreground uppercase',
+    'border-t border-border-subtle bg-background text-sm font-medium',
+    'border-t border-border-subtle bg-background text-sm',
   ]
   return (
     <details open={open}>
-      <summary className={`flex cursor-pointer list-none items-center gap-2 py-1.5 pr-2 [&::-webkit-details-marker]:hidden ${styles[level]}`} style={{ paddingLeft: 8 + level * 16 }}>
+      <summary className={`flex cursor-pointer list-none items-center gap-2 py-2 pr-2 [&::-webkit-details-marker]:hidden ${styles[level]}`} style={{ paddingLeft: 8 + level * 16 }}>
         <span aria-hidden className="inline-block transition-transform [[open]>summary>&]:rotate-90">▸</span>
         {title}
-        {aside && <span className="text-xs font-normal normal-case tracking-normal text-muted-foreground">{aside}</span>}
+        {aside && <span className="text-caption font-normal text-muted-foreground normal-case">{aside}</span>}
       </summary>
       {children}
     </details>
@@ -127,10 +62,10 @@ function TimeHeader({ year, range, scale }) {
     months.push({ label: MONTHS[m - 1], style: span(`${mm}-01`, `${mm}-${new Date(Date.UTC(year, m, 0)).getUTCDate()}`) })
   }
   const seasons = range.season ? [range.season] : HALVES.filter((h) => h.season).map((h) => h.season)
-  const cell = 'absolute inset-y-0 truncate border-l border-border px-2 py-1.5'
-  const label = `sticky left-0 z-10 flex-none bg-muted px-2 py-1.5 ${LABEL_W}`
+  const cell = 'absolute inset-y-0 truncate border-l border-border-subtle px-2 py-1.5'
+  const label = `sticky left-0 z-10 flex-none bg-card px-2 py-1.5 ${LANE_LABEL_W}`
   return (
-    <div className="bg-muted text-xs text-muted-foreground">
+    <div className="bg-card text-label text-muted-foreground uppercase">
       <div className="flex">
         <div className={label}>Kwartał</div>
         <div className="relative h-7 flex-1">
@@ -140,16 +75,16 @@ function TimeHeader({ year, range, scale }) {
           })}
         </div>
       </div>
-      <div className="flex border-t border-border">
+      <div className="flex border-t border-border-subtle">
         <div className={label}>Sezon</div>
         <div className="relative h-7 flex-1">
           {seasons.map((s) => {
             const style = span(s.from, s.to)
-            return style && <div key={s.label} className="absolute inset-y-1 truncate rounded bg-foreground/15 px-2 py-0.5 text-foreground" style={style}>{s.label}</div>
+            return style && <div key={s.label} className="absolute inset-y-1 truncate rounded-xs bg-foreground/15 px-2 py-0.5 text-foreground normal-case" style={style}>{s.label}</div>
           })}
         </div>
       </div>
-      <div className="flex border-t border-border">
+      <div className="flex border-t border-border-subtle">
         <div className={label}>Format · pozycja</div>
         <div className="relative h-7 flex-1">
           {months.map((m) => m.style && <div key={m.label} className={cell} style={m.style}>{m.label}</div>)}
@@ -189,7 +124,10 @@ export function CalendarView({ year }) {
     if (current) setSlot({ formatId, position, placement: current })
     else if (canEdit) setSlot({ formatId, position, ...newSlotDates })
   }
-  const track = { scale, onOpen: open }
+  // Linie początku miesięcy w torach.
+  const gridLines = []
+  for (let m = +range.from.slice(0, 2) + 1; m <= +range.to.slice(0, 2); m++) gridLines.push(pct(`${year}-${String(m).padStart(2, '0')}-01`))
+  const track = { scale, onOpen: open, gridLines }
   const label = (id) => FORMATS.find((f) => f.id === id).label
   const top3Count = (filter) => lane((p) => p.formatId === 'top3' && filter(p)).length
   const badges = lane((p) => p.formatId === 'badge')
@@ -202,33 +140,35 @@ export function CalendarView({ year }) {
 
       <Box title={`Kolizje (${conflicts.length})`} className="mb-6">
         {conflicts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Brak kolizji w tym okresie.</p>
+          <p role="status" className="rounded-lg bg-status-approved px-[15px] py-3 text-sm text-status-approved-foreground">Brak kolizji w tym okresie: w żadnym formacie dwie kampanie nie zajmują tej samej pozycji.</p>
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid gap-2.5">
             {conflicts.map((c) => (
-              <li key={`${c.a.id}-${c.b.id}`} className="rounded-md border border-border bg-muted/50 p-3 text-sm">
-                <strong className="font-medium">{placementLabel(c.a)}</strong>
-                <span className="block text-muted-foreground">
-                  {formatShortDate(c.start)}–{formatShortDate(c.end)} · {producerById[c.a.producerId].name} i {producerById[c.b.producerId].name}
-                </span>
-              </li>
+              <ConflictCard key={`${c.a.id}-${c.b.id}`} title={placementLabel(c.a)} start={c.start} end={c.end}>
+                {[c.a, c.b].map((x, i) => (
+                  <span key={x.id}>
+                    {i > 0 && ' i '}
+                    <button type="button" onClick={() => open(x)} className="underline underline-offset-2">{producerById[x.producerId].name}</button>
+                  </span>
+                ))}
+              </ConflictCard>
             ))}
           </ul>
         )}
       </Box>
 
-      <div className="overflow-x-auto rounded-lg border border-border">
-        <div className="min-w-[960px]">
+      <div className="overflow-x-auto rounded-xl bg-card">
+        <div className="min-w-240">
           <TimeHeader year={year} range={range} scale={scale} />
 
           <GroupTitle aside="8 pozycji">{label('branding')}</GroupTitle>
           {Array.from({ length: 8 }, (_, i) => (
-            <Row key={i} label={`Pozycja ${i + 1}`} items={at('branding', i + 1)} {...track} />
+            <FormatLane key={i} label={`Pozycja ${i + 1}`} items={at('branding', i + 1)} {...track} />
           ))}
-          {at('branding', null).length > 0 && <Row label="Do rozmieszczenia" items={at('branding', null)} stacked {...track} />}
+          {at('branding', null).length > 0 && <FormatLane label="Do rozmieszczenia" items={at('branding', null)} stacked {...track} />}
 
           <GroupTitle aside={`${badges.length} kampanii`}>{label('badge')}</GroupTitle>
-          <Row label="Listing i karta produktu" items={badges} stacked {...track} />
+          <FormatLane label="Listing i karta produktu" items={badges} stacked {...track} />
 
           <Fold title={label('top3')} aside="klasa → sezon → 3 pozycje" open>
             {TOP3_CLASSES.map((cls) => (
@@ -238,7 +178,7 @@ export function CalendarView({ year }) {
                   return (
                     <Fold key={season} level={2} title={season} aside={`${top3Count(match)} rezerwacji`}>
                       {[1, 2, 3].map((pos) => (
-                        <Row key={pos} indent={3} label={`Pozycja ${pos}`} items={at('top3', pos, match)} {...track} />
+                        <FormatLane key={pos} indent={3} label={`Pozycja ${pos}`} items={at('top3', pos, match)} {...track} />
                       ))}
                     </Fold>
                   )
@@ -253,14 +193,14 @@ export function CalendarView({ year }) {
             return (
               <Fold key={id} title={label(id)} aside={`${taken}/${count} zajęte · producent i model`}>
                 {Array.from({ length: count }, (_, i) => (
-                  <Row key={i} label={`Pozycja ${i + 1}`} onLabel={() => openSlot(id, i + 1)} items={at(id, i + 1)} {...track} />
+                  <FormatLane key={i} label={`Pozycja ${i + 1}`} onLabel={() => openSlot(id, i + 1)} items={at(id, i + 1)} {...track} />
                 ))}
               </Fold>
             )
           })}
         </div>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 text-caption text-muted-foreground">
         Pionowa linia: dziś. Ramka przerywana: szkic lub kampania do akceptacji. Kolor paska: producent. Kliknięcie paska otwiera szczegóły bez wychodzenia z kalendarza.
       </p>
 

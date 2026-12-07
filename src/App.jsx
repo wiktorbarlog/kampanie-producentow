@@ -36,7 +36,7 @@ function Workspace() {
           Masz dostęp tylko do podglądu. Edytować mogą osoby z rolą Edycja.
         </p>
       )}
-      <main className="mx-auto max-w-[1440px] px-4 py-6 md:px-6">
+      <main className="mx-auto max-w-app px-page py-section">
         {route === 'kalendarz' && <CalendarView year={year} />}
         {route === 'strona-glowna' && <HomepageView />}
         {route === 'media-plany' && <MediaPlansView key={param ?? ''} openId={param} />}
@@ -44,7 +44,7 @@ function Workspace() {
         {route === 'rozliczenia' && <SettlementsView year={year} />}
         {route === 'uzytkownicy' && <UsersView />}
       </main>
-      <footer className="mx-auto max-w-[1440px] px-4 pb-8 text-xs text-muted-foreground md:px-6">
+      <footer className="mx-auto max-w-app px-page pb-8 text-caption text-muted-foreground">
         Makieta lo-fi · dane demonstracyjne: fikcyjni producenci i kwoty.
       </footer>
     </div>

@@ -7,7 +7,7 @@ export function plannedCost(producerId, year) {
     .reduce((s, c) => s + (c.cost ?? 0), 0)
 }
 
-/** Kolor różnicy: plus zielony, minus czerwony. Znak niesie tę samą informację. */
+/** Kolor różnicy z tokenów diff-*: dodatnia zielona, ujemna pomarańczowa. Znak niesie tę samą informację. */
 export function diffClass(value) {
-  return value > 0 ? 'text-green-700 dark:text-green-400' : value < 0 ? 'text-red-700 dark:text-red-400' : ''
+  return value > 0 ? 'text-diff-positive' : value < 0 ? 'text-diff-negative' : ''
 }

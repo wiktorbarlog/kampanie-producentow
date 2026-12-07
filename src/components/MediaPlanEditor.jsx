@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/SelectField'
 import { DatePicker } from '@/components/DatePicker'
+import { UsageMeter } from '@/components/UsageMeter'
 import { Field, PromotionTag } from '@/components/ui-lofi'
 import { CAMPAIGN_STATUSES, PROMOTION_TYPES } from '@/config/variant'
 import { producers } from '@/data/mock'
@@ -13,15 +14,15 @@ import { useStore } from '@/lib/store'
 
 function Section({ title, children }) {
   return (
-    <section className="grid gap-3 border-t border-border py-5 first:border-t-0 first:pt-0">
-      <h3 className="font-semibold">{title}</h3>
+    <section className="grid gap-[15px] border-t border-border-subtle py-7.5 first:border-t-0 first:pt-0">
+      <h3 className="text-h3">{title}</h3>
       {children}
     </section>
   )
 }
 
 function Placeholder({ children }) {
-  return <div className="rounded-md border border-dashed border-border bg-muted/50 p-4 text-sm text-muted-foreground">{children}</div>
+  return <div className="rounded-xl bg-card p-5 text-sm text-muted-foreground">{children}</div>
 }
 
 /** Edytor media planu w panelu bocznym. Otwiera się nad bieżącym widokiem, więc po zamknięciu zostajemy w tym samym miejscu. */
@@ -36,9 +37,9 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', onClose }) {
       onClose={onClose}
       footer={
         canEdit && <>
-          <span className="mr-auto basis-full text-xs text-muted-foreground sm:basis-auto">{campaign ? 'Dane demonstracyjne' : 'Nowy media plan'}</span>
+          <span className="mr-auto basis-full text-caption text-muted-foreground sm:basis-auto">{campaign ? 'Dane demonstracyjne' : 'Nowy media plan'}</span>
           {campaign && <Button variant="outline">Duplikuj do 2027</Button>}
-          {campaign && <Button variant="outline">Usuń</Button>}
+          {campaign && <Button variant="destructive">Usuń</Button>}
           <Button onClick={onClose}>Zapisz</Button>
         </>
       }
@@ -99,7 +100,11 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', onClose }) {
       </Section>
 
       <Section title="Sell-out">
-        <Placeholder>Brak danych o wykorzystaniu. Dodaj pozycję, gdy przyjdzie raport z kodów lub sell-outu.</Placeholder>
+        {campaign?.usage?.length ? (
+          campaign.usage.map((u) => <UsageMeter key={u.label} {...u} />)
+        ) : (
+          <Placeholder>Brak danych o wykorzystaniu. Dodaj pozycję, gdy przyjdzie raport z kodów lub sell-outu.</Placeholder>
+        )}
       </Section>
       </fieldset>
     </Drawer>

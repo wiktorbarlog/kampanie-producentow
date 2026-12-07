@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AddProducerDrawer } from '@/components/AddProducerDrawer'
 import { ProducerChip } from '@/components/ProducerChip'
-import { Stats } from '@/components/Stats'
+import { StatStrip } from '@/components/StatStrip'
 import { SelectField } from '@/components/SelectField'
 import { Button } from '@/components/ui/button'
 import { InfoHint } from '@/components/InfoHint'
@@ -46,7 +46,7 @@ export function SettlementsView({ year }) {
       <p className="-mt-4 mb-6 max-w-3xl text-sm text-muted-foreground">
         Umowy z producentami, sposób rozliczenia i faktury. „W media planach” sumuje koszty kampanii {year} bez odrzuconych.
       </p>
-      <Stats
+      <StatStrip
         items={[
           { label: 'Umowy H1 + H2', value: formatMoney(sum('contract')), note: `H1 ${formatMoney(rows.reduce((s, r) => s + (+r.b.h1 || 0), 0))} · H2 ${formatMoney(rows.reduce((s, r) => s + (+r.b.h2 || 0), 0))}` },
           { label: 'W media planach', value: formatMoney(sum('planned')) },
@@ -56,21 +56,21 @@ export function SettlementsView({ year }) {
         ]}
       />
       <div className="rounded-lg border border-border">
-        <Table className="min-w-[1120px] table-fixed">
+        <Table className="min-w-280 table-fixed">
           {/* Stałe szerokości: tabela mieści się w 1440 px, a warunki dostają resztę miejsca. */}
           <colgroup>
-            <col className="w-[150px]" />
+            <col className="w-37.5" />
             <col />
-            <col className="w-[120px]" />
-            <col className="w-[120px]" />
+            <col className="w-30" />
+            <col className="w-30" />
             <col className="w-28" />
             <col className="w-28" />
-            <col className="w-[104px]" />
+            <col className="w-26" />
             <col className="w-36" />
             <col className="w-40" />
             <col className="w-32" />
           </colgroup>
-          <TableHeader className="bg-muted text-xs uppercase">
+          <TableHeader className="bg-muted text-label uppercase">
             <TableRow>
               <TableHead>Producent</TableHead>
               <TableHead>Ustalone warunki</TableHead>
@@ -96,7 +96,7 @@ export function SettlementsView({ year }) {
                 <TableRow key={p.id} className="align-top">
                   <TableCell className="whitespace-nowrap px-3 py-3">
                     <a href={`#budzety/${p.id}`} className="hover:opacity-90"><ProducerChip id={p.id} className="text-sm" /></a>
-                    <span className="mt-1 block pl-2.5 text-xs text-muted-foreground">{p.segment}{p.parent && ` · grupa ${producerById[p.parent].name}`}</span>
+                    <span className="mt-1 block pl-2.5 text-caption text-muted-foreground">{p.segment}{p.parent && ` · grupa ${producerById[p.parent].name}`}</span>
                   </TableCell>
                   <TableCell className="whitespace-normal px-3 py-3">
                     {openTerms === p.id ? (
@@ -117,7 +117,7 @@ export function SettlementsView({ year }) {
                   </TableCell>
                   <TableCell className="px-2 py-2">
                     <SelectField aria-label={`Status faktury: ${p.name}`} disabled={!canEdit} className={`w-full ${cellInput}`} value={b.invoiceStatus} onChange={(v) => set({ invoiceStatus: v })} options={INVOICE_STATUSES} />
-                    <Input aria-label={`Numer faktury: ${p.name}`} disabled={!canEdit} placeholder="nr faktury / korekty" className={`${cellInput} text-xs`} value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
+                    <Input aria-label={`Numer faktury: ${p.name}`} disabled={!canEdit} placeholder="nr faktury / korekty" className={`${cellInput} text-caption`} value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
                   </TableCell>
                   <TableCell className="px-3 py-3">
                     <SettledToggle label={`Wyniki ${p.name}`} disabled={!canEdit} checked={b.resultsSettled} onChange={(v) => set({ resultsSettled: v })} />

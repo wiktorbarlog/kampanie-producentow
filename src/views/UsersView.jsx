@@ -27,8 +27,8 @@ export function UsersView() {
         ))}
       </dl>
       <div className="rounded-lg border border-border">
-        <Table className="min-w-[560px]">
-          <TableHeader className="bg-muted text-xs uppercase">
+        <Table className="min-w-140">
+          <TableHeader className="bg-muted text-label uppercase">
             <TableRow>
               <TableHead>Imię i nazwisko</TableHead>
               <TableHead>E-mail</TableHead>
