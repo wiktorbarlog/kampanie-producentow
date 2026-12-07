@@ -15,12 +15,22 @@ export function CreatableCombobox({ value, onChange, options, placeholder, addLa
     <Combobox
       items={items}
       itemToStringLabel={(item) => item.value}
+      // Gdy w polu jest już wybrana wartość, lista pokazuje wszystkie opcje. Filtruje dopiero wpisywany tekst.
+      filter={(item, query) => {
+        const text = query.trim().toLowerCase()
+        if (!text || options.some((o) => o.toLowerCase() === text)) return true
+        return item.label.toLowerCase().includes(text)
+      }}
       inputValue={value}
-      onInputValueChange={(v) => onChange(v)}
+      // Zamknięcie listy (np. Esc) nie czyści pola: Base UI czyści je, gdy nie ma wybranej pozycji z listy.
+      onInputValueChange={(v, details) => {
+        if (details?.reason === 'input-clear') return
+        onChange(v)
+      }}
       onValueChange={(item) => item && onChange(item.value)}
     >
       <ComboboxInput id={id} placeholder={placeholder} className="w-full" aria-label={props['aria-label']} />
-      <ComboboxContent>
+      <ComboboxContent className="min-w-60">
         <ComboboxEmpty>Brak podpowiedzi. Wpisz nazwę.</ComboboxEmpty>
         <ComboboxList>
           {(item) => (

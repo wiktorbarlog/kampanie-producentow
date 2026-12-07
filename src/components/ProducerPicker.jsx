@@ -40,7 +40,8 @@ export function ProducerPicker({ value, onChange, year, id, invalid, disabled })
         itemToStringLabel={(item) => (item.value === '__new__' ? item.name : item.label)}
         value={items.find((i) => i.value === value) ?? null}
         inputValue={query}
-        onInputValueChange={(v) => {
+        onInputValueChange={(v, details) => {
+          if (details?.reason === 'input-clear') return
           setQuery(v)
           setError('')
         }}

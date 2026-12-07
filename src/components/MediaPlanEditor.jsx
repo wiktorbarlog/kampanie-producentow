@@ -305,29 +305,43 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = 2026,
             <Section title={`Działania (${d.actions.length})`}>
               <p className="text-caption text-muted-foreground">Puste daty działania = daty całej kampanii. Format Branding, TOP 3 lub Oznaczenie tworzy rezerwację do rozmieszczenia przy zapisie.</p>
               {d.actions.length > 0 && (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-200 text-sm">
-                    <thead>
-                      <tr className="text-left text-label text-muted-foreground uppercase">
-                        <th className="pb-2 font-medium">Kategoria</th><th className="pb-2 font-medium">Działanie</th><th className="pb-2 font-medium">Format</th>
-                        <th className="pb-2 font-medium">Od</th><th className="pb-2 font-medium">Do</th><th className="pb-2 font-medium">Informacje</th><th className="sr-only">Usuń</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {d.actions.map((a, i) => (
-                        <tr key={i} className="align-top">
-                          <td className="py-1 pr-1.5"><CreatableCombobox value={a.category} options={ACTION_CATEGORIES} addLabel="Użyj" aria-label="Kategoria" onChange={(v) => setAction(i, { category: v })} /></td>
-                          <td className="py-1 pr-1.5"><CreatableCombobox value={a.action} options={ACTIONS} addLabel="Użyj" aria-label="Działanie" onChange={(v) => setAction(i, { action: v, ...(ACTION_FORMAT[v] && !a.formatId ? { formatId: ACTION_FORMAT[v] } : {}) })} /></td>
-                          <td className="w-40 py-1 pr-1.5"><SelectField aria-label="Format" value={a.formatId ?? ''} options={FORMAT_OPTIONS} onChange={(v) => setAction(i, { formatId: v })} /></td>
-                          <td className="w-36 py-1 pr-1.5"><Input type="date" aria-label="Od" value={a.start ?? ''} onChange={(e) => setAction(i, { start: e.target.value })} /></td>
-                          <td className="w-36 py-1 pr-1.5"><Input type="date" aria-label="Do" value={a.end ?? ''} onChange={(e) => setAction(i, { end: e.target.value })} /></td>
-                          <td className="py-1 pr-1.5"><Input aria-label="Informacje" value={a.info ?? ''} onChange={(e) => setAction(i, { info: e.target.value })} /></td>
-                          <td className="py-1"><Button variant="ghost" size="icon" aria-label={`Usuń działanie ${a.action || i + 1}`} onClick={() => set({ actions: d.actions.filter((_, j) => j !== i) })}><XIcon /></Button></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                // Każde działanie to karta w dwóch rzędach: tabela z 7 kolumnami ściskała nazwy do kilku znaków.
+                <ol className="grid gap-2.5">
+                  {d.actions.map((a, i) => (
+                    <li key={i} className="grid grid-cols-2 gap-x-2.5 gap-y-3 rounded-xl bg-card p-[15px] sm:grid-cols-12 **:data-[slot=input]:bg-field-on-card **:data-[slot=input-group]:bg-field-on-card **:data-[slot=select-trigger]:bg-field-on-card">
+                      {/* Telefon: numer i ✕ w nagłówku karty zamiast osobnego wiersza. */}
+                      <div className="col-span-2 -mt-1 flex items-center justify-between sm:hidden">
+                        <span className="text-label text-muted-foreground uppercase">Działanie {i + 1}</span>
+                        <Button variant="ghost" size="icon-sm" aria-label={`Usuń działanie ${a.action || i + 1}`} onClick={() => set({ actions: d.actions.filter((_, j) => j !== i) })}><XIcon /></Button>
+                      </div>
+                      <div className="col-span-2 sm:col-span-4">
+                        <Field label={<><span className="hidden sm:inline">{i + 1}. </span>Kategoria</>}>
+                          <CreatableCombobox value={a.category} options={ACTION_CATEGORIES} addLabel="Użyj" aria-label={`Kategoria działania ${i + 1}`} onChange={(v) => setAction(i, { category: v })} />
+                        </Field>
+                      </div>
+                      <div className="col-span-2 sm:col-span-7">
+                        <Field label="Działanie">
+                          <CreatableCombobox value={a.action} options={ACTIONS} addLabel="Użyj" aria-label={`Działanie ${i + 1}`} onChange={(v) => setAction(i, { action: v, ...(ACTION_FORMAT[v] && !a.formatId ? { formatId: ACTION_FORMAT[v] } : {}) })} />
+                        </Field>
+                      </div>
+                      <div className="hidden items-end justify-end sm:col-span-1 sm:flex">
+                        <Button variant="ghost" size="icon" aria-label={`Usuń działanie ${a.action || i + 1}`} onClick={() => set({ actions: d.actions.filter((_, j) => j !== i) })}><XIcon /></Button>
+                      </div>
+                      <div className="col-span-2 sm:col-span-3">
+                        <Field label="Format"><SelectField aria-label={`Format działania ${i + 1}`} placeholder="—" value={a.formatId ?? ''} options={FORMAT_OPTIONS} onChange={(v) => setAction(i, { formatId: v })} /></Field>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <Field label="Od"><Input type="date" value={a.start ?? ''} onChange={(e) => setAction(i, { start: e.target.value })} /></Field>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <Field label="Do"><Input type="date" value={a.end ?? ''} onChange={(e) => setAction(i, { end: e.target.value })} /></Field>
+                      </div>
+                      <div className="col-span-2 sm:col-span-5">
+                        <Field label="Informacje"><Input value={a.info ?? ''} placeholder="np. 2x w czasie trwania kampanii" onChange={(e) => setAction(i, { info: e.target.value })} /></Field>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               )}
               {canEdit && (
                 <div className="flex flex-wrap gap-2">
