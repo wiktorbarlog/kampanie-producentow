@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
+import { ReservationDialog } from '@/components/ReservationDialog'
 import { AddSlotPad, SlotGrid, SlotPad } from '@/components/SlotPads'
 import { producerFill } from '@/components/ProducerChip'
 import { Segmented } from '@/components/Segmented'
@@ -11,7 +12,7 @@ import { FORMATS, HALVES, TOP3_CLASSES, TOP3_SEASONS } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { activeOn, campaignById, laneKey, placementLabel, producerById } from '@/lib/data'
 import { addDays, formatDate, formatShortDate, todayIso } from '@/lib/format'
-import { useStore } from '@/lib/store'
+import { setCapacity, useStore } from '@/lib/store'
 
 const label = (id) => FORMATS.find((f) => f.id === id).label
 
@@ -26,31 +27,34 @@ function Section({ title, count, capacity, children }) {
 export function HomepageView() {
   const { canEdit } = useAuth()
   const [date, setDate] = useState(todayIso())
-  const [capacity, setCapacity] = useState({ new: 8, value: 8 })
   const [top3Class, setTop3Class] = useState('Premium')
   const [top3Season, setTop3Season] = useState('Zimowe')
   const [campaign, setCampaign] = useState(null)
   const [slot, setSlot] = useState(null)
-  const placements = useStore((s) => s.placements)
+  const [reservation, setReservation] = useState(null)
+  const { placements, capacity } = useStore()
   const active = activeOn(date, placements)
   const half = HALVES[+date.slice(5, 7) <= 6 ? 0 : 1]
-  const open = ({ formatId, position, placement }) => {
-    if (placement?.campaignId) setCampaign(campaignById[placement.campaignId])
-    else setSlot({ formatId, position, placement, start: `${date.slice(0, 4)}-${half.from}`, end: `${date.slice(0, 4)}-${half.to}` })
+  // Zajęta pozycja kampanii: okno rezerwacji (Zmień, Zwolnij pozycję, Otwórz media plan). Wolna: przypisanie kampanii.
+  // Nowe i Cena/jakość: producent + model (D-11).
+  const open = ({ formatId, position, placement, ranking = {} }) => {
+    const simple = FORMATS.find((f) => f.id === formatId)?.simple
+    if (placement?.campaignId) setReservation({ initial: placement, lock: { format: true } })
+    else if (simple) setSlot({ formatId, position, placement, start: `${date.slice(0, 4)}-${half.from}`, end: `${date.slice(0, 4)}-${half.to}` })
+    else setReservation({ initial: { formatId, position, ...ranking }, lock: { format: true, position: true } })
   }
+  const seasonStart = `${date.slice(0, 4)}-${half.season.from}`
 
   const at = (formatId, position, extra = {}) =>
     active.filter((p) => p.formatId === formatId && p.position === position && Object.entries(extra).every(([k, v]) => p[k] === v))
   const occupied = (formatId, extra = {}) =>
     new Set(active.filter((p) => p.formatId === formatId && p.position != null && Object.entries(extra).every(([k, v]) => p[k] === v)).map(laneKey)).size
 
-  // Pad otwiera szczegóły nad stroną. Wolny pad: przypisanie działa w prostych formatach (producent + model).
-  const padOpen = (formatId) => ({ position, placement }) => {
-    if (placement || FORMATS.find((f) => f.id === formatId)?.simple) open({ formatId, position, placement })
-  }
-  const pad = (formatId, position, items, compact = false) => (
-    <SlotPad key={position} position={position} items={items} compact={compact} canAssign={canEdit} onOpen={padOpen(formatId)} />
+  const pad = (formatId, position, items, compact = false, ranking = {}) => (
+    <SlotPad key={position} position={position} items={items} compact={compact} canAssign={canEdit} onOpen={({ placement }) => open({ formatId, position, placement, ranking })} />
   )
+  // „−” tylko dla ostatniej, pustej pozycji; pojemność nigdy poniżej 8 (R-F2).
+  const lastEmpty = (formatId) => capacity[formatId] > 8 && !placements.some((p) => p.formatId === formatId && p.position === capacity[formatId])
 
   const carousel = (formatId, title, cap, extendable) => (
     <Section title={title} count={occupied(formatId)} capacity={cap}>
@@ -58,7 +62,8 @@ export function HomepageView() {
       {canEdit && (
         <AddSlotPad
           extendable={extendable}
-          onAdd={() => setCapacity((c) => ({ ...c, [formatId]: c[formatId] + 1 }))}
+          onAdd={() => setCapacity(formatId, capacity[formatId] + 1)}
+          onRemove={extendable && lastEmpty(formatId) ? () => setCapacity(formatId, capacity[formatId] - 1) : null}
           limitHint="Branding ma maksymalnie 8 pozycji."
         />
       )}
@@ -71,11 +76,12 @@ export function HomepageView() {
   return (
     <>
       <PageTitle title="Strona główna">
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           <Button variant="outline" aria-label="Poprzedni dzień" onClick={() => setDate(addDays(date, -1))}>←</Button>
           <DatePicker aria-label="Dzień" className="w-auto" value={date} onChange={setDate} />
           <Button variant="outline" aria-label="Następny dzień" onClick={() => setDate(addDays(date, 1))}>→</Button>
           <Button variant="ghost" onClick={() => setDate(todayIso())}>Dziś</Button>
+          <Button variant="ghost" onClick={() => setDate(seasonStart)}>Początek sezonu</Button>
         </div>
       </PageTitle>
       <p className="-mt-4 mb-6 text-sm text-muted-foreground">Stan strony głównej na {formatDate(date)}.</p>
@@ -114,7 +120,7 @@ export function HomepageView() {
                         <div className="mb-1 font-mono text-num text-muted-foreground">{occupied('top3', { top3Class: cls, top3Season: season })}/3</div>
                         <div className="grid grid-cols-3 gap-1">
                           {[1, 2, 3].map((pos) => (
-                            pad('top3', pos, at('top3', pos, { top3Class: cls, top3Season: season }), true)
+                            pad('top3', pos, at('top3', pos, { top3Class: cls, top3Season: season }), true, { top3Class: cls, top3Season: season })
                           ))}
                         </div>
                       </td>
@@ -130,7 +136,7 @@ export function HomepageView() {
             <div className="font-mono text-num text-muted-foreground">{occupied('top3', { top3Class, top3Season })}/3</div>
             <div className="grid gap-3">
               {[1, 2, 3].map((pos) => (
-                pad('top3', pos, at('top3', pos, { top3Class, top3Season }))
+                pad('top3', pos, at('top3', pos, { top3Class, top3Season }), false, { top3Class, top3Season })
               ))}
             </div>
           </div>
@@ -148,14 +154,26 @@ export function HomepageView() {
                   <span className="mr-auto">
                     <strong className="font-medium">{producerById[p.producerId].name}</strong> · {placementLabel(p)} · {formatShortDate(p.start)}–{formatShortDate(p.end)}
                   </span>
-                  {canEdit && <Button variant="outline">Przypisz pozycję</Button>}
+                  {canEdit && <Button variant="outline" size="sm" onClick={() => setReservation({ initial: p, lock: { format: true } })}>Przypisz pozycję</Button>}
                 </li>
               ))}
             </ul>
           )}
         </Box>
       </div>
-      {campaign && <MediaPlanEditor campaign={campaign} onClose={() => setCampaign(null)} />}
+      {campaign && <MediaPlanEditor key={campaign.id} campaign={campaign} onClose={() => setCampaign(null)} />}
+      {reservation && (
+        <ReservationDialog
+          key={reservation.initial.id ?? 'new'}
+          initial={reservation.initial}
+          lock={reservation.lock}
+          onClose={() => setReservation(null)}
+          onOpenCampaign={(id) => {
+            setReservation(null)
+            setCampaign(campaignById[id])
+          }}
+        />
+      )}
       {slot && <SlotDialog key={`${slot.formatId}-${slot.position}`} slot={slot} onClose={() => setSlot(null)} />}
     </>
   )

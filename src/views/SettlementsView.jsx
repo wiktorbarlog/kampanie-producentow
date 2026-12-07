@@ -11,10 +11,9 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { Textarea } from '@/components/ui/textarea'
 import { PageTitle } from '@/components/ui-lofi'
 import { INVOICE_STATUSES, SETTLEMENT_METHODS } from '@/config/variant'
-import { producers } from '@/data/mock'
 import { useAuth } from '@/lib/auth'
 import { diffClass, plannedCost } from '@/lib/budget'
-import { producerById } from '@/lib/data'
+import { activeProducers, producerById } from '@/lib/data'
 import { formatMoney } from '@/lib/format'
 import { budgetOf, updateBudget, useStore } from '@/lib/store'
 
@@ -25,15 +24,14 @@ const cellInput = 'h-8 bg-transparent pr-2 pl-2 hover:bg-field focus-visible:bg-
 /** Rozliczenia: umowy wszystkich producentów, sposób rozliczenia, faktury i wyniki. Edycja w wierszu. */
 export function SettlementsView({ year }) {
   const { canEdit } = useAuth()
-  const budgets = useStore((s) => s.budgets)
+  const { budgets, producers, campaigns } = useStore()
   const [adding, setAdding] = useState(false)
   const [openTerms, setOpenTerms] = useState(null)
-  const rows = [...producers]
-    .sort((a, b) => a.name.localeCompare(b.name, 'pl'))
+  const rows = activeProducers(producers)
     .map((p) => {
       const b = budgetOf(budgets, p.id, year)
       const contract = (+b.h1 || 0) + (+b.h2 || 0)
-      const planned = plannedCost(p.id, year)
+      const planned = plannedCost(p.id, year, campaigns)
       return { p, b, contract, planned, diff: contract - planned }
     })
   const sum = (key) => rows.reduce((s, r) => s + r[key], 0)
@@ -97,7 +95,7 @@ export function SettlementsView({ year }) {
                 <TableRow key={p.id} className="align-top">
                   <TableCell className="whitespace-nowrap px-3 py-3">
                     <a href={`#budzety/${p.id}`} className="hover:opacity-90"><ProducerChip id={p.id} className="text-sm" /></a>
-                    <span className="mt-1 block pl-2.5 text-caption text-muted-foreground">{p.segment}{p.parent && ` · grupa ${producerById[p.parent].name}`}</span>
+                    <span className="mt-1 block pl-2.5 text-caption text-muted-foreground">{p.segment}{p.parent && ` · grupa ${producerById[p.parent]?.name ?? ''}`}</span>
                   </TableCell>
                   <TableCell className="whitespace-normal px-3 py-3">
                     {openTerms === p.id ? (
@@ -140,7 +138,7 @@ export function SettlementsView({ year }) {
           </TableFooter>
         </Table>
       </div>
-      <AddProducerDrawer open={adding} onClose={() => setAdding(false)} />
+      <AddProducerDrawer open={adding} year={year} onClose={() => setAdding(false)} />
     </>
   )
 }

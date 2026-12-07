@@ -1,6 +1,8 @@
 // Dane mock makiety lo-fi (etap 1). Wszyscy producenci, modele i kwoty są fikcyjne, kwoty w USD.
 // color: numer koloru z design systemu (--producer-N). Po podmianie na prawdziwych producentów: kolory marek.
-// Pełny seed ze scenariuszami flow powstaje w etapie 4.
+// Daty są zapisane względem ANCHOR. Przy pierwszym uruchomieniu seed przesuwa je tak, żeby ANCHOR = dziś
+// (kompendium §13: „dziś” nigdy nie jest puste). Scenariusze: Branding 7/8, Nowe 8/8, TOP 3 Premium · Zimowe 3/3.
+export const ANCHOR = '2026-12-07'
 
 export const producers = [
   { id: 'kortexa', name: 'Kortexa', segment: 'Premium', color: 1 },
@@ -45,9 +47,9 @@ export const models = [
 ]
 
 export const campaigns = [
-  { id: 'c-synthavia', producerId: 'synthavia', name: 'Synthavia – kampania zimowa', status: 'W realizacji', cost: 38000, start: '2026-10-21', end: '2026-12-31', package: 'Pakiet indywidualny', promotion: { type: 'gift', prize: 'Gadżet od producenta' } },
-  { id: 'c-hexalon', producerId: 'hexalon', name: 'Hexalon – zima', status: 'W realizacji', cost: 31000, start: '2026-11-01', end: '2026-12-20', package: 'Pakiet podstawowy', promotion: { type: 'contest', prize: '20 × 150 USD na paliwo' } },
-  { id: 'c-kortexa', producerId: 'kortexa', name: 'Kortexa – zima', status: 'W realizacji', cost: 54000, start: '2026-10-15', end: '2027-01-15', package: 'Pakiet indywidualny', promotion: { type: 'cashback_internal', prize: 'Voucher 100 USD' } },
+  { id: 'c-synthavia', producerId: 'synthavia', name: 'Synthavia – kampania zimowa', status: 'W realizacji', cost: 38000, start: '2026-10-21', end: '2026-12-31', package: 'Pakiet indywidualny', planDate: '2026-10-02', promotion: { type: 'gift', prize: 'Gadżet od producenta' }, conditions: { minQty: 4, seasons: ['Zimowe'], minSize: 16 } },
+  { id: 'c-hexalon', producerId: 'hexalon', name: 'Hexalon – zima', status: 'W realizacji', cost: 31000, start: '2026-11-01', end: '2026-12-20', package: 'Pakiet podstawowy', planDate: '2026-10-15', promotion: { type: 'contest', prize: '20 × 150 USD na paliwo' }, conditions: { minQty: 2, seasons: ['Zimowe', 'Całoroczne'] } },
+  { id: 'c-kortexa', producerId: 'kortexa', name: 'Kortexa – zima', status: 'W realizacji', cost: 54000, start: '2026-10-15', end: '2027-01-15', package: 'Pakiet indywidualny', planDate: '2026-09-28', promotion: { type: 'cashback_internal', prize: 'Voucher 100 USD' }, conditions: { minQty: 4, seasons: ['Zimowe', 'Całoroczne'], minSize: 17 } },
   { id: 'c-zentriq', producerId: 'zentriq', name: 'Zentriq – zima', status: 'Zaakceptowany', cost: 54000, start: '2026-11-15', end: '2027-01-10', package: 'Pakiet indywidualny', promotion: { type: 'contest', prize: '30 × karta paliwowa 250 USD' } },
   { id: 'c-fluxora', producerId: 'fluxora', name: 'Fluxora – zima', status: 'W realizacji', cost: 29500, start: '2026-11-01', end: '2026-12-15', package: 'Pakiet indywidualny', promotion: { type: 'contest', prize: '15 × voucher 250 USD na wyjazd' } },
   { id: 'c-orbiqa', producerId: 'orbiqa', name: 'Orbiqa – zima', status: 'Do akceptacji', cost: 28000, start: '2026-11-20', end: '2027-01-31', package: 'Pakiet podstawowy', promotion: { type: 'cashback_external', prize: 'Zwrot 200 USD od producenta' } },
@@ -80,6 +82,7 @@ const homepagePlacements = [
   { id: 'n5', producerId: 'trivolt', modelId: 'volt-t3', formatId: 'new', position: 5, start: '2026-07-01', end: '2026-12-31' },
   { id: 'n6', producerId: 'lumivo', modelId: 'lumen-3', formatId: 'new', position: 6, start: '2026-07-01', end: '2026-12-31' },
   { id: 'n7', producerId: 'zentriq', modelId: 'arc-z', formatId: 'new', position: 7, start: '2026-07-01', end: '2026-12-31' },
+  { id: 'n8', producerId: 'kortexa', modelId: 'vertex-s', formatId: 'new', position: 8, start: '2026-07-01', end: '2026-12-31' },
   { id: 'v1', producerId: 'kyvera', modelId: 'kyra-lite', formatId: 'value', position: 1, start: '2026-07-01', end: '2026-12-31' },
   { id: 'v2', producerId: 'draxium', modelId: 'drax-core', formatId: 'value', position: 2, start: '2026-07-01', end: '2026-12-31' },
   { id: 'v3', producerId: 'mavrion', modelId: 'mavro-snow', formatId: 'value', position: 3, start: '2026-07-01', end: '2026-12-31' },

@@ -1,9 +1,9 @@
-import { campaigns } from '@/data/mock'
+import { getState } from '@/lib/store'
 
-/** Koszt kampanii producenta w roku (bez odrzuconych). */
-export function plannedCost(producerId, year) {
+/** Koszt kampanii producenta w roku (bez odrzuconych, koszt nieznany = 0). */
+export function plannedCost(producerId, year, campaigns = getState().campaigns) {
   return campaigns
-    .filter((c) => c.producerId === producerId && c.status !== 'Odrzucony' && c.start.startsWith(String(year)))
+    .filter((c) => c.producerId === producerId && c.status !== 'Odrzucony' && c.year === year)
     .reduce((s, c) => s + (c.cost ?? 0), 0)
 }
 

@@ -1,4 +1,4 @@
-import { AlertTriangleIcon, PlusIcon } from 'lucide-react'
+import { AlertTriangleIcon, MinusIcon, PlusIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PromotionTag } from '@/components/ui-lofi'
 import { isDraft } from '@/components/TimelineBar'
@@ -65,13 +65,20 @@ export function SlotPad({ position, items, compact = false, canAssign, onOpen })
   )
 }
 
-/** „+ Dodaj pozycję” (formaty rozszerzalne) albo wyłączony pad z limitem (Branding). */
-export function AddSlotPad({ extendable, onAdd, limitHint }) {
+/** „+ Dodaj pozycję” i „−” dla ostatniej pustej (formaty rozszerzalne, R-F2) albo wyłączony pad z limitem (Branding, R-F1). */
+export function AddSlotPad({ extendable, onAdd, onRemove, limitHint }) {
   return extendable ? (
-    <button type="button" onClick={onAdd} className={`${base} min-h-24 items-center justify-center border-2 border-dashed border-border text-sm text-foreground hover:bg-accent`}>
-      <PlusIcon className="size-5" strokeWidth={1.5} />
-      Dodaj pozycję
-    </button>
+    <div className="grid min-h-24 gap-1.5">
+      <button type="button" onClick={onAdd} className={`${base} flex-1 items-center justify-center border-2 border-dashed border-border text-sm text-foreground hover:bg-accent`}>
+        <PlusIcon className="size-5" strokeWidth={1.5} />
+        Dodaj pozycję
+      </button>
+      {onRemove && (
+        <Button variant="ghost" size="sm" onClick={onRemove}>
+          <MinusIcon /> Usuń ostatnią pustą
+        </Button>
+      )}
+    </div>
   ) : (
     <button type="button" disabled title={limitHint} className={`${base} min-h-24 cursor-not-allowed items-center justify-center border-2 border-dashed border-border-subtle text-sm text-muted-foreground`}>
       <PlusIcon className="size-5" strokeWidth={1.5} />

@@ -7,7 +7,7 @@ import { SlotDialog } from '@/components/SlotDialog'
 import { Box, PageTitle } from '@/components/ui-lofi'
 import { FORMATS, HALVES, TOP3_CLASSES, TOP3_SEASONS } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
-import { campaignById, placementLabel, positionConflicts, producerById } from '@/lib/data'
+import { activeOn, campaignById, placementLabel, positionConflicts, producerById } from '@/lib/data'
 import { todayIso } from '@/lib/format'
 import { useStore } from '@/lib/store'
 
@@ -96,7 +96,7 @@ function TimeHeader({ year, range, scale }) {
 
 export function CalendarView({ year }) {
   const { canEdit } = useAuth()
-  const placements = useStore((s) => s.placements)
+  const { placements, capacity } = useStore()
   const [rangeId, setRangeId] = useState(() => (+todayIso().slice(5, 7) <= 6 ? 'h1' : 'h2'))
   const [campaign, setCampaign] = useState(null)
   const [slot, setSlot] = useState(null)
@@ -116,7 +116,11 @@ export function CalendarView({ year }) {
   const conflicts = positionConflicts(placements).filter((c) => c.end >= from && c.start <= to)
   const lane = (filter) => inRange.filter(filter)
   const at = (formatId, position, extra = () => true) => lane((p) => p.formatId === formatId && p.position === position && extra(p))
-  const positionsOf = (formatId, min) => Math.max(min, ...inRange.filter((p) => p.formatId === formatId).map((p) => p.position ?? 0))
+  const positionsOf = (formatId) => Math.max(capacity[formatId] ?? 8, ...inRange.filter((p) => p.formatId === formatId).map((p) => p.position ?? 0))
+  // Obłożenie dziś: zajęte pozycje / pojemność (kolor nigdy nie jest jedynym nośnikiem informacji).
+  const now = activeOn(today, placements)
+  const occToday = (formatId, cap, match = () => true) =>
+    `dziś ${new Set(now.filter((p) => p.formatId === formatId && p.position != null && match(p)).map((p) => p.position)).size}/${cap}`
 
   const open = (p) => (p.campaignId ? setCampaign(campaignById[p.campaignId]) : setSlot({ formatId: p.formatId, position: p.position, placement: p }))
   const openSlot = (formatId, position) => {
@@ -161,7 +165,7 @@ export function CalendarView({ year }) {
         <div className="min-w-240">
           <TimeHeader year={year} range={range} scale={scale} />
 
-          <GroupTitle aside="8 pozycji">{label('branding')}</GroupTitle>
+          <GroupTitle aside={`8 pozycji · ${occToday('branding', 8)}`}>{label('branding')}</GroupTitle>
           {Array.from({ length: 8 }, (_, i) => (
             <FormatLane key={i} label={`Pozycja ${i + 1}`} items={at('branding', i + 1)} {...track} />
           ))}
@@ -176,7 +180,7 @@ export function CalendarView({ year }) {
                 {TOP3_SEASONS.map((season) => {
                   const match = (p) => p.top3Class === cls && p.top3Season === season
                   return (
-                    <Fold key={season} level={2} title={season} aside={`${top3Count(match)} rezerwacji`}>
+                    <Fold key={season} level={2} title={season} aside={`${top3Count(match)} rezerwacji · ${occToday('top3', 3, match)}`}>
                       {[1, 2, 3].map((pos) => (
                         <FormatLane key={pos} indent={3} label={`Pozycja ${pos}`} items={at('top3', pos, match)} {...track} />
                       ))}
@@ -188,10 +192,9 @@ export function CalendarView({ year }) {
           </Fold>
 
           {['new', 'value'].map((id) => {
-            const count = positionsOf(id, 8)
-            const taken = new Set(lane((p) => p.formatId === id && p.position != null).map((p) => p.position)).size
+            const count = positionsOf(id)
             return (
-              <Fold key={id} title={label(id)} aside={`${taken}/${count} zajęte · producent i model`}>
+              <Fold key={id} title={label(id)} aside={`${occToday(id, count)} · producent i model`}>
                 {Array.from({ length: count }, (_, i) => (
                   <FormatLane key={i} label={`Pozycja ${i + 1}`} onLabel={() => openSlot(id, i + 1)} items={at(id, i + 1)} {...track} />
                 ))}
@@ -204,7 +207,7 @@ export function CalendarView({ year }) {
         Pionowa linia: dziś. Ramka przerywana: szkic lub kampania do akceptacji. Kolor paska: producent. Kliknięcie paska otwiera szczegóły bez wychodzenia z kalendarza.
       </p>
 
-      {campaign && <MediaPlanEditor campaign={campaign} onClose={() => setCampaign(null)} />}
+      {campaign && <MediaPlanEditor key={campaign.id} campaign={campaign} onClose={() => setCampaign(null)} />}
       {slot && <SlotDialog key={`${slot.formatId}-${slot.position}`} slot={slot} onClose={() => setSlot(null)} />}
     </>
   )

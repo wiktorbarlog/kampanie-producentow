@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { AppHeader } from '@/components/AppHeader'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { HIDDEN_ROUTES, NAV } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
+import { resetDemo, useStore } from '@/lib/store'
 import { useHashRoute } from '@/lib/useHashRoute'
 import { BudgetsView } from '@/views/BudgetsView'
 import { CalendarView } from '@/views/CalendarView'
@@ -18,6 +21,9 @@ export default function App() {
 
 function Workspace() {
   const { canEdit } = useAuth()
+  // Subskrypcja całego stanu: każda zmiana danych odświeża widoki.
+  useStore()
+  const [confirmReset, setConfirmReset] = useState(false)
   const [hash, param] = useHashRoute('kalendarz').split('/')
   // Stary adres #producenci prowadzi do Budżetów.
   const known = hash === 'producenci' ? 'budzety' : hash
@@ -39,14 +45,33 @@ function Workspace() {
       <main className="mx-auto max-w-app px-page py-section">
         {route === 'kalendarz' && <CalendarView year={year} />}
         {route === 'strona-glowna' && <HomepageView />}
-        {route === 'media-plany' && <MediaPlansView key={param ?? ''} openId={param} />}
+        {route === 'media-plany' && <MediaPlansView key={`${param ?? ''}-${year}`} openId={param} year={year} />}
         {route === 'budzety' && <BudgetsView key={param ?? ''} year={year} producerId={param} />}
         {route === 'rozliczenia' && <SettlementsView year={year} />}
         {route === 'uzytkownicy' && <UsersView />}
       </main>
-      <footer className="mx-auto max-w-app px-page pb-8 text-caption text-muted-foreground">
-        Makieta · dane demonstracyjne: fikcyjni producenci i kwoty
+      <footer className="mx-auto flex max-w-app flex-wrap items-center gap-x-4 gap-y-1 px-page pb-8 text-caption text-muted-foreground">
+        <span>Makieta · dane demonstracyjne: fikcyjni producenci i kwoty</span>
+        {canEdit && (
+          <button type="button" onClick={() => setConfirmReset(true)} className="underline underline-offset-2 hover:text-foreground">
+            Przywróć dane demo
+          </button>
+        )}
       </footer>
+      {confirmReset && (
+        <ConfirmDialog
+          title="Przywrócić dane demo?"
+          confirmLabel="Przywróć"
+          onCancel={() => setConfirmReset(false)}
+          onConfirm={() => {
+            resetDemo()
+            setConfirmReset(false)
+            toast('Przywrócono dane demo')
+          }}
+        >
+          Wszystkie zmiany (producenci, media plany, rezerwacje, budżety) zostaną zastąpione danymi demonstracyjnymi. Tego nie da się cofnąć.
+        </ConfirmDialog>
+      )}
     </div>
   )
 }

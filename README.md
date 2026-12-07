@@ -18,11 +18,16 @@ Konta demo są też wypisane pod formularzem logowania. Kliknięcie konta wypeł
 
 W wersji kursowej logowanie działa w przeglądarce i tylko symuluje role na fikcyjnych danych.
 
-## Stan
-Etap 1: makieta lo-fi wszystkich widoków na danych demonstracyjnych, ekran logowania i widok „Użytkownicy”.
+## Co działa
+- Kalendarz formatów: tory pozycji w półroczach H1/H2, obłożenie na dziś, lista kolizji.
+- Strona główna na wybrany dzień: pady Brandingu (8), TOP 3 (3 klasy × 3 sezony), Nowe i Cena/jakość z „+” i „−”, przypisywanie pozycji z ostrzeżeniem o kolizji.
+- Media plany: edytor z typem kampanii, warunkami promocji (zdanie na żywo), działaniami i pakietami, rezerwacją formatów; oznaczenie tworzy się automatycznie.
+- Budżety (karta producenta z modelami) i Rozliczenia (umowy, faktury, wyniki).
+- Dane zapisują się w przeglądarce (`localStorage`) i zostają po odświeżeniu. W stopce: „Przywróć dane demo”.
+- Motyw jasny i ciemny (menu konta).
 
 ## Stack
-Vite + React (JavaScript), Tailwind CSS v4. W kolejnych etapach: shadcn/ui (Base UI), własny design system. Hosting: Vercel (deploy z GitHuba).
+Vite + React (JavaScript), Tailwind CSS v4, shadcn/ui (Base UI), lucide-react, design system „Sequencer” (tokeny w `src/styles/tokens.css`). Hosting: Vercel (deploy z GitHuba).
 
 ## Uruchomienie lokalne
 ```bash

@@ -9,16 +9,16 @@ import { SettledToggle } from '@/components/SettledToggle'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Box } from '@/components/ui-lofi'
-import { INVOICE_STATUSES, SETTLEMENT_METHODS } from '@/config/variant'
-import { campaigns, models, producers } from '@/data/mock'
+import { INVOICE_STATUSES, SETTLEMENT_METHODS, TOP3_SEASONS } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { plannedCost, diffClass } from '@/lib/budget'
-import { producerById, producerColor } from '@/lib/data'
+import { activeProducers, producerById, producerColor } from '@/lib/data'
 import { formatDate, formatMoney } from '@/lib/format'
-import { budgetOf, updateBudget, useStore } from '@/lib/store'
+import { addModel, budgetOf, removeProducer, updateBudget, useStore } from '@/lib/store'
+import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 
 const MONTHS = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru']
-const sorted = [...producers].sort((a, b) => a.name.localeCompare(b.name, 'pl'))
 const dayNumber = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5
 
 /** Oś roku z kampaniami producenta. */
@@ -58,13 +58,17 @@ function YearStrip({ year, list, producerId, onOpen }) {
 /** Budżety: karta jednego producenta (umowa, media plany, rozliczenie, ustalenia). */
 export function BudgetsView({ year, producerId }) {
   const { canEdit } = useAuth()
-  const budgets = useStore((s) => s.budgets)
+  const { budgets, producers, campaigns, models } = useStore()
   const [editing, setEditing] = useState(null)
+  const [newModel, setNewModel] = useState({ name: '', season: 'Zimowe' })
+  const [modelError, setModelError] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const sorted = activeProducers(producers)
   const p = producerById[producerId] ?? sorted[0]
   const b = budgetOf(budgets, p.id, year)
   const set = (patch) => updateBudget(p.id, year, patch)
   const list = campaigns
-    .filter((c) => (c.producerId === p.id || c.coProducerIds?.includes(p.id)) && c.start.startsWith(String(year)))
+    .filter((c) => (c.producerId === p.id || c.coProducerIds?.includes(p.id)) && c.year === year)
     .sort((a, c) => a.start.localeCompare(c.start))
   const contract = (+b.h1 || 0) + (+b.h2 || 0)
   const planned = plannedCost(p.id, year)
@@ -102,8 +106,24 @@ export function BudgetsView({ year, producerId }) {
             {children.length > 0 && <> · grupa: {children.map((x, i) => <span key={x.id}>{i > 0 && ', '}<a className="underline" href={`#budzety/${x.id}`}>{x.name}</a></span>)}</>}
           </p>
         </div>
-        {canEdit && <Button onClick={() => setEditing('new')}>+ Media plan</Button>}
+        {canEdit && (
+          <div className="flex flex-wrap gap-2">
+            {list.length || campaigns.some((c) => c.producerId === p.id) ? (
+              <Button variant="outline" onClick={() => toast(removeProducer(p.id) && p.archived ? 'Przywrócono producenta' : 'Zarchiwizowano producenta')}>
+                {p.archived ? 'Przywróć z archiwum' : 'Archiwizuj'}
+              </Button>
+            ) : (
+              <Button variant="outline" onClick={() => setConfirmDelete(true)}>Usuń producenta</Button>
+            )}
+            {!p.archived && <Button onClick={() => setEditing('new')}>+ Media plan</Button>}
+          </div>
+        )}
       </div>
+      {p.archived && (
+        <p role="status" className="mb-6 rounded-lg bg-invoice-pending px-[15px] py-3 text-sm text-invoice-pending-foreground">
+          Producent jest w archiwum: nie ma go na listach wyboru, ale jego kampanie zostają w historii.
+        </p>
+      )}
 
       <StatStrip
         items={[
@@ -138,11 +158,30 @@ export function BudgetsView({ year, producerId }) {
           </Box>
           <Box title="Modele opon" aside={<span className="text-sm text-muted-foreground">{ownModels.length}</span>}>
             {ownModels.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Brak modeli.</p>
+              <p className="text-sm text-muted-foreground">Brak modeli. Dodaj pierwszy poniżej.</p>
             ) : (
               <ul className="flex flex-wrap gap-2 text-sm">
-                {ownModels.map((m) => <li key={m.id} className="rounded-full border border-border px-3 py-1">{m.name} <span className="text-muted-foreground">· {m.season}</span></li>)}
+                {ownModels.map((m) => <li key={m.id} className="rounded-full bg-background px-3 py-1">{m.name} <span className="text-muted-foreground">· {m.season}</span></li>)}
               </ul>
+            )}
+            {canEdit && (
+              <form
+                className="mt-[15px] flex flex-wrap items-start gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (ownModels.some((m) => m.name.toLowerCase() === newModel.name.trim().toLowerCase())) return setModelError('Ten producent ma już taki model.')
+                  const res = addModel(p.id, newModel.name, newModel.season)
+                  if (res.error) return setModelError(res.error)
+                  setNewModel({ name: '', season: newModel.season })
+                  setModelError('')
+                  toast('Dodano model')
+                }}
+              >
+                <Input aria-label="Nazwa modelu" placeholder="np. Ondrix Aero 2" className="min-w-0 flex-1 basis-40" value={newModel.name} onChange={(e) => { setNewModel({ ...newModel, name: e.target.value }); setModelError('') }} />
+                <SelectField aria-label="Sezon modelu" className="w-36" value={newModel.season} options={TOP3_SEASONS} onChange={(v) => setNewModel({ ...newModel, season: v })} />
+                <Button type="submit" variant="outline">+ Dodaj model</Button>
+                {modelError && <p role="alert" className="basis-full text-caption text-phase-warn-foreground">{modelError}</p>}
+              </form>
             )}
           </Box>
         </div>
@@ -178,7 +217,22 @@ export function BudgetsView({ year, producerId }) {
         </div>
       </div>
 
-      {editing && <MediaPlanEditor campaign={editing === 'new' ? null : editing} defaultProducerId={p.id} onClose={() => setEditing(null)} />}
+      {editing && <MediaPlanEditor key={editing === 'new' ? 'new' : editing.id} campaign={editing === 'new' ? null : editing} defaultProducerId={p.id} year={year} onClose={(created) => setEditing(created ?? null)} />}
+      {confirmDelete && (
+        <ConfirmDialog
+          title="Usunąć producenta?"
+          confirmLabel="Usuń"
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={() => {
+            removeProducer(p.id)
+            setConfirmDelete(false)
+            toast('Usunięto producenta')
+            window.location.hash = 'budzety'
+          }}
+        >
+          Usunąć „{p.name}” na stałe? Producent nie ma kampanii, więc zniknie razem z modelami.
+        </ConfirmDialog>
+      )}
     </>
   )
 }

@@ -3,15 +3,16 @@ import { MediaPlanEditor } from '@/components/MediaPlanEditor'
 import { producerFill } from '@/components/ProducerChip'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { StatusPill } from '@/components/Pills'
+import { PhasePill, StatusPill } from '@/components/Pills'
 import { PageTitle, PromotionTag } from '@/components/ui-lofi'
-import { campaigns } from '@/data/mock'
 import { useAuth } from '@/lib/auth'
-import { producerById } from '@/lib/data'
+import { phaseOf, producerById } from '@/lib/data'
 import { formatDate, formatMoney } from '@/lib/format'
+import { useStore } from '@/lib/store'
 
-export function MediaPlansView({ openId }) {
+export function MediaPlansView({ openId, year }) {
   const { canEdit } = useAuth()
+  const campaigns = useStore((s) => s.campaigns)
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(() => campaigns.find((c) => c.id === openId) ?? null)
   const close = () => {
@@ -19,12 +20,15 @@ export function MediaPlansView({ openId }) {
     if (openId) window.history.replaceState(null, '', '#media-plany')
   }
   const q = query.trim().toLowerCase()
-  const visible = campaigns.filter((c) => !q || c.name.toLowerCase().includes(q) || producerById[c.producerId].name.toLowerCase().includes(q))
-  const groups = Object.entries(Object.groupBy(visible, (c) => c.producerId)).sort(([a], [b]) => producerById[a].name.localeCompare(producerById[b].name, 'pl'))
+  // Rok z przełącznika w pasku; wyszukiwarka po nazwie kampanii, producencie i działaniach.
+  const visible = campaigns.filter(
+    (c) => c.year === year && (!q || [c.name, producerById[c.producerId]?.name, ...c.actions.map((a) => a.action)].some((t) => t?.toLowerCase().includes(q))),
+  )
+  const groups = Object.entries(Object.groupBy(visible, (c) => c.producerId)).sort(([a], [b]) => (producerById[a]?.name ?? '').localeCompare(producerById[b]?.name ?? '', 'pl'))
 
   return (
     <>
-      <PageTitle title="Media plany">
+      <PageTitle title={`Media plany ${year}`}>
         {canEdit && <Button onClick={() => setEditing('new')}>Nowy media plan</Button>}
       </PageTitle>
       <div className="mb-6 max-w-sm">
@@ -32,21 +36,21 @@ export function MediaPlansView({ openId }) {
       </div>
       <div className="grid gap-4">
         {groups.map(([producerId, list]) => (
-          <section key={producerId} className="overflow-hidden rounded-lg border border-border">
+          <section key={producerId} className="overflow-hidden rounded-xl bg-card">
             <header className="flex flex-wrap items-center gap-2 px-4 py-2.5" style={producerFill(producerId)}>
-              <h2 className="mr-auto font-semibold">{producerById[producerId].name}</h2>
+              <h2 className="mr-auto text-h3">{producerById[producerId]?.name}</h2>
               <span className="text-sm tabular-nums text-white/85">Łączny koszt: {formatMoney(list.reduce((s, c) => s + (c.status === 'Odrzucony' ? 0 : c.cost ?? 0), 0))}</span>
             </header>
             <div className="p-4">
             <ul className="grid gap-2">
               {list.map((c) => (
                 <li key={c.id}>
-                  <div className="relative grid w-full gap-2 rounded-md border border-border p-3 text-left text-sm hover:bg-muted/50 md:grid-cols-[minmax(0,1fr)_--spacing(56)_--spacing(32)_--spacing(44)_--spacing(28)] md:items-center md:gap-4">
+                  <div className="relative grid w-full gap-2 rounded-lg bg-background p-3 text-left text-sm hover:bg-muted/50 md:grid-cols-[minmax(0,1fr)_--spacing(56)_--spacing(44)_--spacing(44)_--spacing(28)] md:items-center md:gap-4">
                     {/* Cały wiersz otwiera edytor. Ikona „i” leży nad przyciskiem, bo przycisków nie wolno zagnieżdżać. */}
                     <button type="button" onClick={() => setEditing(c)} aria-label={`Otwórz media plan: ${c.name}`} className="absolute inset-0 rounded-md" />
                     <span className="font-medium">{c.name}</span>
                     <span className="tabular-nums text-muted-foreground">{formatDate(c.start)} – {formatDate(c.end)}</span>
-                    <StatusPill status={c.status} />
+                    <span className="flex flex-wrap gap-1"><StatusPill status={c.status} />{phaseOf(c) && phaseOf(c) !== 'trwa' && <PhasePill phase={phaseOf(c)} />}</span>
                     <PromotionTag promotion={c.promotion} />
                     <span className="font-mono text-num md:text-right">{formatMoney(c.cost)}</span>
                   </div>
@@ -56,9 +60,13 @@ export function MediaPlansView({ openId }) {
             </div>
           </section>
         ))}
-        {groups.length === 0 && <p className="text-sm text-muted-foreground">Brak media planów dla „{query}”.</p>}
+        {groups.length === 0 && (
+          <p className="rounded-xl bg-card p-10 text-center text-sm text-muted-foreground">
+            {q ? `Brak media planów dla „${query}”.` : `Brak media planów w ${year}.`}{canEdit && ' Dodaj nowy przyciskiem „Nowy media plan”.'}
+          </p>
+        )}
       </div>
-      {editing && <MediaPlanEditor campaign={editing === 'new' ? null : editing} onClose={close} />}
+      {editing && <MediaPlanEditor key={editing === 'new' ? 'new' : editing.id} campaign={editing === 'new' ? null : editing} year={year} onClose={(created) => (created ? setEditing(created) : close())} />}
     </>
   )
 }
