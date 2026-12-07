@@ -16,7 +16,7 @@ export function AppHeader({ route, year, onYearChange }) {
                 <a
                   href={`#${item.id}`}
                   aria-current={route === item.id ? 'page' : undefined}
-                  className={`block rounded-md px-3 py-2 text-sm ${route === item.id ? 'bg-accent font-medium' : 'hover:bg-accent'}`}
+                  className={`block rounded-md px-3 py-2 text-sm ${route === item.id ? 'bg-foreground text-background' : 'hover:bg-muted'}`}
                 >
                   {item.label}
                 </a>
