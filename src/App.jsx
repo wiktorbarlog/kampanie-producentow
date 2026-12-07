@@ -45,7 +45,7 @@ function Workspace() {
         {route === 'uzytkownicy' && <UsersView />}
       </main>
       <footer className="mx-auto max-w-app px-page pb-8 text-caption text-muted-foreground">
-        Makieta lo-fi · dane demonstracyjne: fikcyjni producenci i kwoty.
+        Makieta · dane demonstracyjne: fikcyjni producenci i kwoty
       </footer>
     </div>
   )

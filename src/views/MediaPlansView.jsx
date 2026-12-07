@@ -41,14 +41,14 @@ export function MediaPlansView({ openId }) {
             <ul className="grid gap-2">
               {list.map((c) => (
                 <li key={c.id}>
-                  <div className="relative grid w-full gap-2 rounded-md border border-border p-3 text-left text-sm hover:bg-muted/50 md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_auto_auto_minmax(0,1fr)] md:items-center">
+                  <div className="relative grid w-full gap-2 rounded-md border border-border p-3 text-left text-sm hover:bg-muted/50 md:grid-cols-[minmax(0,1fr)_--spacing(56)_--spacing(32)_--spacing(44)_--spacing(28)] md:items-center md:gap-4">
                     {/* Cały wiersz otwiera edytor. Ikona „i” leży nad przyciskiem, bo przycisków nie wolno zagnieżdżać. */}
                     <button type="button" onClick={() => setEditing(c)} aria-label={`Otwórz media plan: ${c.name}`} className="absolute inset-0 rounded-md" />
                     <span className="font-medium">{c.name}</span>
                     <span className="tabular-nums text-muted-foreground">{formatDate(c.start)} – {formatDate(c.end)}</span>
                     <StatusPill status={c.status} />
                     <PromotionTag promotion={c.promotion} />
-                    <span className="tabular-nums md:text-right">{formatMoney(c.cost)}</span>
+                    <span className="font-mono text-num md:text-right">{formatMoney(c.cost)}</span>
                   </div>
                 </li>
               ))}

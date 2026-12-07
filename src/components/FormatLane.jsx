@@ -29,7 +29,7 @@ function Track({ items, stacked = false, scale, onOpen, gridLines = [] }) {
 export function FormatLane({ label, sub, onLabel, indent = 0, ...track }) {
   return (
     <div className="flex border-t border-border-subtle">
-      <div className={`sticky left-0 z-10 flex-none bg-background py-2 pr-2 text-sm font-medium ${LANE_LABEL_W}`} style={{ paddingLeft: 8 + indent * 16 }}>
+      <div className={`sticky left-0 z-10 flex-none bg-background py-2 pr-2 text-sm font-medium ${LANE_LABEL_W}`} style={{ paddingLeft: 15 + indent * 16 }}>
         {onLabel ? (
           <button type="button" onClick={onLabel} className="text-left underline decoration-border underline-offset-2 hover:decoration-foreground">{label}</button>
         ) : (

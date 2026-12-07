@@ -23,7 +23,7 @@ const dayNumber = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso
 
 function GroupTitle({ children, aside }) {
   return (
-    <div className="sticky left-0 flex items-center gap-2 border-t border-border-subtle bg-card px-2 py-2 text-label font-medium text-muted-foreground uppercase">
+    <div className="sticky left-0 flex items-center gap-2 border-t border-border-subtle bg-card px-[15px] py-2 text-label font-medium text-muted-foreground uppercase">
       {children}
       {aside && <span className="font-normal normal-case">{aside}</span>}
     </div>
@@ -39,7 +39,7 @@ function Fold({ title, aside, open = false, level = 0, children }) {
   ]
   return (
     <details open={open}>
-      <summary className={`flex cursor-pointer list-none items-center gap-2 py-2 pr-2 [&::-webkit-details-marker]:hidden ${styles[level]}`} style={{ paddingLeft: 8 + level * 16 }}>
+      <summary className={`flex cursor-pointer list-none items-center gap-2 py-2 pr-2 [&::-webkit-details-marker]:hidden ${styles[level]}`} style={{ paddingLeft: 15 + level * 16 }}>
         <span aria-hidden className="inline-block transition-transform [[open]>summary>&]:rotate-90">▸</span>
         {title}
         {aside && <span className="text-caption font-normal text-muted-foreground normal-case">{aside}</span>}
@@ -63,7 +63,7 @@ function TimeHeader({ year, range, scale }) {
   }
   const seasons = range.season ? [range.season] : HALVES.filter((h) => h.season).map((h) => h.season)
   const cell = 'absolute inset-y-0 truncate border-l border-border-subtle px-2 py-1.5'
-  const label = `sticky left-0 z-10 flex-none bg-card px-2 py-1.5 ${LANE_LABEL_W}`
+  const label = `sticky left-0 z-10 flex-none bg-card py-1.5 pr-2 pl-[15px] ${LANE_LABEL_W}`
   return (
     <div className="bg-card text-label text-muted-foreground uppercase">
       <div className="flex">

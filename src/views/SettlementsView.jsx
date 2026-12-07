@@ -19,7 +19,8 @@ import { formatMoney } from '@/lib/format'
 import { budgetOf, updateBudget, useStore } from '@/lib/store'
 
 // Pole w komórce: bez ramki do najechania, żeby tabela była czytelna.
-const cellInput = 'h-8 border-transparent bg-transparent shadow-none hover:border-input disabled:hover:border-transparent'
+// Pole w komórce (components.md §2.2): przezroczyste, tło field dopiero po najechaniu. Tekst w linii z nagłówkiem kolumny.
+const cellInput = 'h-8 bg-transparent pr-2 pl-2 hover:bg-field focus-visible:bg-field-on-card disabled:hover:bg-transparent'
 
 /** Rozliczenia: umowy wszystkich producentów, sposób rozliczenia, faktury i wyniki. Edycja w wierszu. */
 export function SettlementsView({ year }) {
@@ -107,15 +108,15 @@ export function SettlementsView({ year }) {
                       </button>
                     )}
                   </TableCell>
-                  <TableCell className="px-2 py-2"><Input type="number" step="1000" aria-label={`H1: ${p.name}`} disabled={!canEdit} className={`${cellInput} text-right tabular-nums`} value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} /></TableCell>
-                  <TableCell className="px-2 py-2"><Input type="number" step="1000" aria-label={`H2: ${p.name}`} disabled={!canEdit} className={`${cellInput} text-right tabular-nums`} value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} /></TableCell>
+                  <TableCell className="px-1 py-2"><Input type="number" step="1000" aria-label={`H1: ${p.name}`} disabled={!canEdit} className={`${cellInput} text-right tabular-nums`} value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} /></TableCell>
+                  <TableCell className="px-1 py-2"><Input type="number" step="1000" aria-label={`H2: ${p.name}`} disabled={!canEdit} className={`${cellInput} text-right tabular-nums`} value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} /></TableCell>
                   <TableCell className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{formatMoney(contract)}</TableCell>
                   <TableCell className="whitespace-nowrap px-3 py-3 text-right tabular-nums"><a href={`#budzety/${p.id}`} className="underline decoration-muted-foreground">{formatMoney(planned)}</a></TableCell>
                   <TableCell className={`whitespace-nowrap px-3 py-3 text-right tabular-nums ${diffClass(diff)}`}>{contract || planned ? formatMoney(diff) : '—'}</TableCell>
-                  <TableCell className="px-2 py-2">
+                  <TableCell className="px-1 py-2">
                     <SelectField aria-label={`Sposób rozliczenia: ${p.name}`} disabled={!canEdit} className={`w-full ${cellInput}`} placeholder="—" value={b.method} onChange={(v) => set({ method: v })} options={SETTLEMENT_METHODS} />
                   </TableCell>
-                  <TableCell className="px-2 py-2">
+                  <TableCell className="px-1 py-2">
                     <SelectField aria-label={`Status faktury: ${p.name}`} disabled={!canEdit} className={`w-full ${cellInput}`} value={b.invoiceStatus} onChange={(v) => set({ invoiceStatus: v })} options={INVOICE_STATUSES} />
                     <Input aria-label={`Numer faktury: ${p.name}`} disabled={!canEdit} placeholder="nr faktury / korekty" className={`${cellInput} text-caption`} value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
                   </TableCell>
