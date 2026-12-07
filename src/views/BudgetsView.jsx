@@ -75,8 +75,8 @@ export function BudgetsView({ year, producerId }) {
 
   return (
     <>
-      <nav aria-label="Producenci" className="-mx-4 mb-6 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
-        <ul className="flex gap-1.5">
+      <nav aria-label="Producenci" className="-mx-4 mb-6 overflow-x-auto px-3 pb-1 md:-mx-1 md:px-0">
+        <ul className="flex gap-1.5 p-1">
           {sorted.map((x) => (
             <li key={x.id} className="flex-none">
               <a
