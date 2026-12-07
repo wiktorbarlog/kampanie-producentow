@@ -1,0 +1,436 @@
+/* ==========================================================================
+   Design system „Sequencer” v1.0: TOKENY (jedyne źródło wartości designu)
+   --------------------------------------------------------------------------
+   Źródło stylu: analiza torsoelectronics.com (2026-12-03), przełożona na
+   potrzeby aplikacji „Kampanie producentów”. Oznaczenie [site] = wartość
+   odczytana ze strony; [+] = wartość dodana lub skorygowana (np. kontrast WCAG).
+
+   Użycie w aplikacji (Vite + Tailwind v4 + shadcn/ui):
+     1. Skopiuj ten plik do src/styles/tokens.css.
+     2. W src/index.css zostaw:  @import "tailwindcss";  @import "tw-animate-css";
+        i dodaj:                 @import "./styles/tokens.css";
+     3. Usuń z src/index.css bloki :root, .dark, @theme inline i @layer base
+        wygenerowane przez `shadcn init` (ten plik je zastępuje).
+   Plik działa też bez Tailwinda (podgląd index.html): przeglądarka pomija @theme.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. PRYMITYWY: nie używaj bezpośrednio w komponentach, tylko przez semantykę
+   -------------------------------------------------------------------------- */
+:root {
+  /* Ciepłe szarości */
+  --ds-gray-0:   #ffffff; /* [site] tło strony */
+  --ds-gray-50:  #f4f4f3; /* [+] pad pusty, tło hover na białym */
+  --ds-gray-100: #eaeae9; /* [site] karty („Fixed with Instrument”) */
+  --ds-gray-150: #e3e3e1; /* [site] baza szkła (z alfą .65) */
+  --ds-gray-200: #cacac8; /* [site] karta hero T1, „Bottom Bar” */
+  --ds-gray-300: #b3b3af; /* [site] przycisk „White” (z alfą .75) */
+  --ds-gray-500: #7e7e7c; /* [site] tekst drugorzędny na stronie; u nas TYLKO ikony i ramki (4.07:1 < AA) */
+  --ds-gray-600: #656563; /* [+] tekst wyciszony; #7e7e7c ma 4.06:1 na bieli (< AA) */
+  --ds-gray-800: #343433; /* [site] atrament: tekst główny, ciemne powierzchnie */
+  --ds-gray-950: #000000; /* [site] karta S4 */
+
+  /* Niebieski (akcja główna) */
+  --ds-blue-50:  #e6e9f7; /* [+] tło miękkie */
+  --ds-blue-600: #0022b1; /* [site] „Buy now” */
+  --ds-blue-700: #001a8a; /* [+] hover */
+
+  /* Bursztyn (wyróżnienie) */
+  --ds-amber-100: #fff2cc; /* [+] tło miękkie */
+  --ds-amber-400: #ffbf00; /* [site] „Shop sounds”, blok Sounds */
+  --ds-amber-500: #e6ac00; /* [+] hover */
+
+  /* Pomarańcz (alarm / destrukcja) */
+  --ds-orange-100: #fbe6d9; /* [+] tło miękkie */
+  --ds-orange-500: #d85700; /* [site] token strony; grafiki (3.98:1 na bieli) */
+  --ds-orange-700: #b84a00; /* [+] przycisk destrukcyjny, ramki (5.2:1 z bielą) */
+  --ds-orange-800: #9a3e00; /* [+] tekst na tle miękkim i na kartach */
+
+  /* Pady (metafora padów sekwencera T1, kolory z fotografii produktu) */
+  --ds-pad-blue:  #b9d3ee; /* [+] */
+  --ds-pad-amber: #ffbf00; /* = amber-400 */
+
+  /* Przezroczystości (wszystkie [site], tokeny Framer) */
+  --ds-alpha-black-6:  #0000000f;
+  --ds-alpha-black-16: #00000029;
+  --ds-alpha-black-32: #00000052;
+  --ds-alpha-white-16: #ffffff29;
+  --ds-alpha-white-40: #ffffff66;
+  --ds-glass-light:    #e3e3e1a6; /* pole e-mail, przycisk „Join” */
+  --ds-glass-mid:      #b3b3afbf; /* przycisk „White” na szarym panelu */
+  --ds-glass-dark:     #343433a6; /* przycisk „Learn More” */
+  --ds-glass-header:   #ffffffbf; /* pasek nawigacji */
+}
+
+/* --------------------------------------------------------------------------
+   2. SEMANTYKA: nazwy zgodne z shadcn/ui (tylko motyw jasny w v1.0)
+   -------------------------------------------------------------------------- */
+:root {
+  --background: var(--ds-gray-0);
+  --foreground: var(--ds-gray-800);
+
+  --card: var(--ds-gray-100);            /* karty i panele: wypełnienie, bez ramki i cienia */
+  --card-foreground: var(--ds-gray-800);
+  --popover: var(--ds-gray-0);           /* warstwy pływające: biel + ramka + cień overlay */
+  --popover-foreground: var(--ds-gray-800);
+
+  --primary: var(--ds-blue-600);
+  --primary-foreground: #ffffff;         /* [+] strona używa #cacac8; biel = 11.3:1 */
+  --primary-hover: var(--ds-blue-700);
+
+  --secondary: var(--ds-glass-light);    /* przycisk drugorzędny na tle strony */
+  --secondary-foreground: var(--ds-gray-800);
+  --secondary-on-card: var(--ds-glass-mid); /* ten sam przycisk na karcie (#eaeae9) */
+
+  --muted: var(--ds-gray-100);
+  --muted-foreground: var(--ds-gray-600);
+
+  --accent: var(--ds-gray-150);          /* hover w menu/listach (konwencja shadcn) */
+  --accent-foreground: var(--ds-gray-800);
+
+  --highlight: var(--ds-amber-400);      /* wyróżnienie marki (zamiast zieleni) */
+  --highlight-foreground: var(--ds-gray-800);
+  --highlight-hover: var(--ds-amber-500);
+
+  --destructive: var(--ds-orange-700);
+  --destructive-foreground: #ffffff;
+
+  --border: var(--ds-alpha-black-16);    /* ramki pól outline, separatory mocne */
+  --border-subtle: var(--ds-alpha-black-6); /* separatory wierszy tabel */
+  --input: var(--ds-alpha-black-16);     /* ramka pola w wariancie outline (shadcn) */
+  --field: var(--ds-glass-light);        /* tło pola na tle strony */
+  --field-on-card: var(--ds-gray-0);     /* tło pola na karcie */
+  --placeholder: var(--ds-gray-600);    /* [+] strona: #7e7e7c = 3.47:1 na polu (< AA); #656563 = 4.99:1 */
+  --ring: var(--ds-blue-600);
+  --overlay: var(--ds-alpha-black-32);   /* tło pod szufladą i modalem */
+  --header: var(--ds-glass-header);
+
+  --chart-1: var(--ds-blue-600);
+  --chart-2: var(--ds-amber-400);
+  --chart-3: var(--ds-orange-500);
+  --chart-4: var(--ds-gray-800);
+  --chart-5: var(--ds-gray-500);
+
+  /* Wymagane przez komponenty shadcn sidebar (aplikacja używa górnego paska) */
+  --sidebar: var(--ds-gray-100);
+  --sidebar-foreground: var(--ds-gray-800);
+  --sidebar-primary: var(--ds-blue-600);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--ds-gray-150);
+  --sidebar-accent-foreground: var(--ds-gray-800);
+  --sidebar-border: var(--ds-alpha-black-6);
+  --sidebar-ring: var(--ds-blue-600);
+}
+
+/* --------------------------------------------------------------------------
+   3. TOKENY DOMENOWE APLIKACJI (statusy, faktury, obłożenie, producenci)
+   Kontrasty tekstu sprawdzone dla 12 px (WCAG AA ≥ 4.5:1).
+   -------------------------------------------------------------------------- */
+:root {
+  /* Status kampanii: tło / tekst / ramka */
+  --status-draft: transparent;                     /* Szkic */
+  --status-draft-foreground: var(--ds-gray-800);
+  --status-draft-border: var(--ds-gray-500);       /* 1px DASHED */
+  --status-review: var(--ds-amber-400);            /* Do akceptacji (7.5:1) */
+  --status-review-foreground: var(--ds-gray-800);
+  --status-approved: var(--ds-blue-50);            /* Zaakceptowany (9.3:1) */
+  --status-approved-foreground: var(--ds-blue-600);
+  --status-active: var(--ds-blue-600);             /* W realizacji (11.3:1) */
+  --status-active-foreground: #ffffff;
+  --status-done: var(--ds-gray-200);               /* Zakończony (7.6:1) */
+  --status-done-foreground: var(--ds-gray-800);
+  --status-settled: var(--ds-gray-800);            /* Rozliczony (10.5:1) */
+  --status-settled-foreground: var(--ds-gray-100);
+  --status-rejected: transparent;                  /* Odrzucony (5.7:1 na karcie) */
+  --status-rejected-foreground: var(--ds-orange-800);
+  --status-rejected-border: var(--ds-orange-700);  /* 1px SOLID */
+
+  /* Status faktury */
+  --invoice-none: var(--ds-orange-100);            /* brak (5.7:1) */
+  --invoice-none-foreground: var(--ds-orange-800);
+  --invoice-pending: var(--ds-amber-100);          /* do wystawienia */
+  --invoice-pending-foreground: var(--ds-gray-800);
+  --invoice-issued: var(--ds-blue-50);             /* wystawiona */
+  --invoice-issued-foreground: var(--ds-blue-600);
+  --invoice-paid: var(--ds-gray-800);              /* opłacona */
+  --invoice-paid-foreground: var(--ds-gray-100);
+
+  /* Faza kampanii: pigułka obrysowa */
+  --phase-border: var(--ds-alpha-black-16);
+  --phase-foreground: var(--ds-gray-600);
+  --phase-warn-border: var(--ds-orange-700);       /* „minęła data końca” */
+  --phase-warn-foreground: var(--ds-orange-800);
+
+  /* Obłożenie formatów (tor kalendarza i pady slotów).
+     Kolor NIGDY nie jest jedynym nośnikiem informacji: zawsze z tekstem „n/pojemność”. */
+  --occ-empty: var(--ds-alpha-black-6);
+  --occ-partial: var(--ds-pad-blue);
+  --occ-full: var(--ds-pad-amber);
+  --occ-conflict: var(--ds-orange-500);
+  --today: var(--ds-orange-500);                   /* linia „dziś”, 2px */
+
+  /* Różnica budżetu */
+  --diff-negative: var(--ds-orange-800);           /* < 0 */
+  --diff-positive: var(--ds-gray-800);             /* > 0: kolor tekstu + znak „+” */
+
+  /* Paleta producentów: 14 barw, każda ≥ 5:1 z białym tekstem 12 px.
+     Przypisanie: indeks = pozycja producenta (sortowanie po id) mod 14. */
+  --producer-1:  #0022b1; /* niebieski */
+  --producer-2:  #b84a00; /* pomarańcz */
+  --producer-3:  #00747a; /* morski */
+  --producer-4:  #5a3fa0; /* fiolet */
+  --producer-5:  #4d6b1a; /* oliwka */
+  --producer-6:  #9b2c3c; /* karmin */
+  --producer-7:  #1f5f8b; /* stalowy */
+  --producer-8:  #8a6400; /* ochra */
+  --producer-9:  #2d6a4f; /* zieleń */
+  --producer-10: #8b3f8f; /* śliwka */
+  --producer-11: #343433; /* atrament */
+  --producer-12: #7a4a1f; /* brąz */
+  --producer-13: #3a4fd6; /* indygo */
+  --producer-14: #5c5c5a; /* grafit */
+}
+
+/* --------------------------------------------------------------------------
+   4. TYPOGRAFIA, PROMIENIE, CIENIE, UKŁAD, RUCH
+   Aeonik (font strony) jest komercyjny: NIE używamy go. Zamiennik: Geist (OFL).
+   Fragment Mono (OFL) jest używany na stronie: liczby, daty, identyfikatory.
+   Ładowanie: https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Geist:wght@400;500;600&display=swap
+   -------------------------------------------------------------------------- */
+:root {
+  --ds-font-sans: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ds-font-mono: "Fragment Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Skala: rozmiar / interlinia / tracking / grubość.
+     Reguła trackingu [site]: ≥ 24px → -0.02em; ≤ 18px → 0. Nagłówki: interlinia 1.0–1.1. */
+  --ds-text-display-size: 56px;  --ds-text-display-lh: 1;    --ds-text-display-ls: -0.02em; --ds-text-display-weight: 500;
+  --ds-text-h1-size: 32px;       --ds-text-h1-lh: 1.1;       --ds-text-h1-ls: -0.02em;      --ds-text-h1-weight: 500;
+  --ds-text-h2-size: 24px;       --ds-text-h2-lh: 1.1;       --ds-text-h2-ls: -0.02em;      --ds-text-h2-weight: 500;
+  --ds-text-h3-size: 18px;       --ds-text-h3-lh: 1.3;       --ds-text-h3-ls: 0;            --ds-text-h3-weight: 500;
+  --ds-text-lead-size: 18px;     --ds-text-lead-lh: 1.3;     --ds-text-lead-ls: 0;          --ds-text-lead-weight: 400;
+  --ds-text-body-size: 16px;     --ds-text-body-lh: 1.3;     --ds-text-body-ls: 0;          --ds-text-body-weight: 400;
+  --ds-text-ui-size: 16px;       --ds-text-ui-lh: 1.2;       --ds-text-ui-ls: 0;            --ds-text-ui-weight: 400;
+  --ds-text-sm-size: 14px;       --ds-text-sm-lh: 1.4;       --ds-text-sm-ls: 0;            --ds-text-sm-weight: 400;
+  --ds-text-label-size: 12px;    --ds-text-label-lh: 1;      --ds-text-label-ls: 0;         --ds-text-label-weight: 500; /* + uppercase */
+  --ds-text-caption-size: 12px;  --ds-text-caption-lh: 1.2;  --ds-text-caption-ls: 0;       --ds-text-caption-weight: 400;
+  --ds-text-num-size: 13px;      --ds-text-num-lh: 1.3;      --ds-text-num-ls: 0;           --ds-text-num-weight: 400;   /* font mono */
+  --ds-text-stat-size: 32px;     --ds-text-stat-lh: 1;       --ds-text-stat-ls: -0.02em;    --ds-text-stat-weight: 500;  /* cyfry tabular */
+
+  /* Promienie [site] */
+  --ds-radius-xs: 4px;   /* checkbox, paski osi czasu */
+  --ds-radius-sm: 8px;   /* pola formularzy, pady, chipy segmentów */
+  --ds-radius-md: 10px;  /* przyciski */
+  --ds-radius-lg: 15px;  /* tagi obrysowe, panele wewnętrzne */
+  --ds-radius-xl: 20px;  /* karty */
+  --ds-radius-2xl: 30px; /* panele sekcji, szuflada, modal */
+
+  /* Cienie: strona nie używa cieni. Jedyny cień = warstwy pływające [+] */
+  --ds-shadow-overlay: 0 20px 60px var(--ds-alpha-black-16);
+
+  /* Układ (desktop ≥ 1024px) */
+  --ds-container-max: 1440px;
+  --ds-page-x: 40px;      /* [site] padding boczny strony */
+  --ds-section-gap: 40px; /* odstęp między sekcjami widoku */
+  --ds-grid-gap: 25px;    /* [site] odstęp siatki kart */
+  --ds-card-pad: 25px;    /* [+] karty z danymi; panele hero: 40px [site] */
+  --ds-header-h: 72px;    /* [+] strona: 100px, za wysoko dla narzędzia */
+
+  /* Ruch [+] */
+  --ds-duration-fast: 150ms;  /* hover, focus */
+  --ds-duration-base: 200ms;  /* szuflada, modal */
+  --ds-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Tablet 768–1023px */
+@media (max-width: 1023px) {
+  :root { --ds-page-x: 20px; --ds-section-gap: 30px; --ds-grid-gap: 20px; }
+}
+/* Mobile < 768px: wartości [site] z widoku 375px */
+@media (max-width: 767px) {
+  :root {
+    --ds-page-x: 15px; --ds-section-gap: 25px; --ds-grid-gap: 15px; --ds-card-pad: 20px; --ds-header-h: 60px;
+    --ds-text-display-size: 35px; --ds-text-display-ls: -0.03em;
+    --ds-text-h1-size: 24px;
+    --ds-text-h2-size: 20px;
+    --ds-text-h3-size: 16px;
+    --ds-text-lead-size: 16px;
+    --ds-text-body-size: 14px; --ds-text-body-lh: 1.2;
+    --ds-text-ui-size: 14px;
+    --ds-text-stat-size: 24px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. MAPOWANIE NA TAILWIND v4 (ignorowane przez przeglądarkę bez Tailwinda)
+   -------------------------------------------------------------------------- */
+@theme inline {
+  --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-on-card: var(--secondary-on-card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-hover: var(--highlight-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-input: var(--input);
+  --color-field: var(--field);
+  --color-field-on-card: var(--field-on-card);
+  --color-placeholder: var(--placeholder);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-header: var(--header);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-status-draft: var(--status-draft);
+  --color-status-draft-foreground: var(--status-draft-foreground);
+  --color-status-draft-border: var(--status-draft-border);
+  --color-status-review: var(--status-review);
+  --color-status-review-foreground: var(--status-review-foreground);
+  --color-status-approved: var(--status-approved);
+  --color-status-approved-foreground: var(--status-approved-foreground);
+  --color-status-active: var(--status-active);
+  --color-status-active-foreground: var(--status-active-foreground);
+  --color-status-done: var(--status-done);
+  --color-status-done-foreground: var(--status-done-foreground);
+  --color-status-settled: var(--status-settled);
+  --color-status-settled-foreground: var(--status-settled-foreground);
+  --color-status-rejected: var(--status-rejected);
+  --color-status-rejected-foreground: var(--status-rejected-foreground);
+  --color-status-rejected-border: var(--status-rejected-border);
+  --color-invoice-none: var(--invoice-none);
+  --color-invoice-none-foreground: var(--invoice-none-foreground);
+  --color-invoice-pending: var(--invoice-pending);
+  --color-invoice-pending-foreground: var(--invoice-pending-foreground);
+  --color-invoice-issued: var(--invoice-issued);
+  --color-invoice-issued-foreground: var(--invoice-issued-foreground);
+  --color-invoice-paid: var(--invoice-paid);
+  --color-invoice-paid-foreground: var(--invoice-paid-foreground);
+  --color-phase-border: var(--phase-border);
+  --color-phase-foreground: var(--phase-foreground);
+  --color-phase-warn-border: var(--phase-warn-border);
+  --color-phase-warn-foreground: var(--phase-warn-foreground);
+  --color-occ-empty: var(--occ-empty);
+  --color-occ-partial: var(--occ-partial);
+  --color-occ-full: var(--occ-full);
+  --color-occ-conflict: var(--occ-conflict);
+  --color-today: var(--today);
+  --color-diff-negative: var(--diff-negative);
+  --color-diff-positive: var(--diff-positive);
+  --color-producer-1: var(--producer-1);
+  --color-producer-2: var(--producer-2);
+  --color-producer-3: var(--producer-3);
+  --color-producer-4: var(--producer-4);
+  --color-producer-5: var(--producer-5);
+  --color-producer-6: var(--producer-6);
+  --color-producer-7: var(--producer-7);
+  --color-producer-8: var(--producer-8);
+  --color-producer-9: var(--producer-9);
+  --color-producer-10: var(--producer-10);
+  --color-producer-11: var(--producer-11);
+  --color-producer-12: var(--producer-12);
+  --color-producer-13: var(--producer-13);
+  --color-producer-14: var(--producer-14);
+
+  --radius-xs: var(--ds-radius-xs);
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius-md);
+  --radius-lg: var(--ds-radius-lg);
+  --radius-xl: var(--ds-radius-xl);
+  --radius-2xl: var(--ds-radius-2xl);
+
+  --shadow-overlay: var(--ds-shadow-overlay);
+
+  --text-display: var(--ds-text-display-size);
+  --text-display--line-height: var(--ds-text-display-lh);
+  --text-display--letter-spacing: var(--ds-text-display-ls);
+  --text-display--font-weight: var(--ds-text-display-weight);
+  --text-h1: var(--ds-text-h1-size);
+  --text-h1--line-height: var(--ds-text-h1-lh);
+  --text-h1--letter-spacing: var(--ds-text-h1-ls);
+  --text-h1--font-weight: var(--ds-text-h1-weight);
+  --text-h2: var(--ds-text-h2-size);
+  --text-h2--line-height: var(--ds-text-h2-lh);
+  --text-h2--letter-spacing: var(--ds-text-h2-ls);
+  --text-h2--font-weight: var(--ds-text-h2-weight);
+  --text-h3: var(--ds-text-h3-size);
+  --text-h3--line-height: var(--ds-text-h3-lh);
+  --text-h3--font-weight: var(--ds-text-h3-weight);
+  --text-lead: var(--ds-text-lead-size);
+  --text-lead--line-height: var(--ds-text-lead-lh);
+  --text-body: var(--ds-text-body-size);
+  --text-body--line-height: var(--ds-text-body-lh);
+  --text-ui: var(--ds-text-ui-size);
+  --text-ui--line-height: var(--ds-text-ui-lh);
+  --text-sm: var(--ds-text-sm-size);
+  --text-sm--line-height: var(--ds-text-sm-lh);
+  --text-label: var(--ds-text-label-size);
+  --text-label--line-height: var(--ds-text-label-lh);
+  --text-label--font-weight: var(--ds-text-label-weight);
+  --text-caption: var(--ds-text-caption-size);
+  --text-caption--line-height: var(--ds-text-caption-lh);
+  --text-num: var(--ds-text-num-size);
+  --text-num--line-height: var(--ds-text-num-lh);
+  --text-stat: var(--ds-text-stat-size);
+  --text-stat--line-height: var(--ds-text-stat-lh);
+  --text-stat--letter-spacing: var(--ds-text-stat-ls);
+  --text-stat--font-weight: var(--ds-text-stat-weight);
+
+  --spacing-page: var(--ds-page-x);
+  --spacing-section: var(--ds-section-gap);
+  --spacing-grid: var(--ds-grid-gap);
+  --spacing-card: var(--ds-card-pad);
+  --spacing-header: var(--ds-header-h);
+  --container-app: var(--ds-container-max);
+}
+
+/* --------------------------------------------------------------------------
+   6. STYLE BAZOWE
+   -------------------------------------------------------------------------- */
+@layer base {
+  * { border-color: var(--border); }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-body-size);
+    line-height: var(--ds-text-body-lh);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } /* [+] strona ma outline: none */
+  ::placeholder { color: var(--placeholder); opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}

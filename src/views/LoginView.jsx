@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Button, Field, inputClass } from '@/components/ui-lofi'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Field } from '@/components/ui-lofi'
 import { APP_NAME, LOGO_SRC, ROLES, SHOW_DEMO_ACCOUNTS } from '@/config/variant'
 import { users } from '@/data/users'
 import { useAuth } from '@/lib/auth'
@@ -27,10 +29,10 @@ export function LoginView() {
         <form onSubmit={submit} noValidate className="grid gap-4 rounded-lg border border-neutral-300 bg-white p-6">
           <h1 className="text-xl font-semibold">Zaloguj się</h1>
           <Field label="E-mail">
-            <input type="email" autoComplete="username" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input type="email" autoComplete="username" required className="h-10" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Field label="Hasło">
-            <input type="password" autoComplete="current-password" required className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input type="password" autoComplete="current-password" required className="h-10" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
           {error && <p role="alert" className="text-sm font-medium text-neutral-900">{error}</p>}
           <Button type="submit" className="h-10">Zaloguj</Button>

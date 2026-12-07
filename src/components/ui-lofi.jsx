@@ -1,4 +1,6 @@
-// Proste elementy makiety lo-fi. Zostaną zastąpione komponentami shadcn/ui (etap 2) i stylem DS (etap 3).
+// Elementy układu stron. Kontrolki pochodzą z shadcn/ui (components/ui), tu jest tylko kompozycja.
+import { InfoHint } from '@/components/InfoHint'
+import { Badge } from '@/components/ui/badge'
 import { PROMOTION_TYPES } from '@/config/variant'
 
 export function PageTitle({ title, children }) {
@@ -10,18 +12,9 @@ export function PageTitle({ title, children }) {
   )
 }
 
-export function Button({ variant = 'default', className = '', ...props }) {
-  const styles = {
-    default: 'bg-neutral-900 text-white',
-    outline: 'border border-neutral-300 bg-white',
-    ghost: 'hover:bg-neutral-100',
-  }
-  return <button type="button" className={`rounded-md px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`} {...props} />
-}
-
 export function Box({ title, aside, children, className = '' }) {
   return (
-    <section className={`rounded-lg border border-neutral-300 p-4 ${className}`}>
+    <section className={`rounded-lg border border-border p-4 ${className}`}>
       {(title || aside) && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {title && <h2 className="mr-auto font-semibold">{title}</h2>}
@@ -35,33 +28,28 @@ export function Box({ title, aside, children, className = '' }) {
 
 export function Field({ label, children }) {
   return (
-    <label className="grid gap-1 text-sm">
-      <span className="text-neutral-600">{label}</span>
+    <label className="grid gap-1.5 text-sm">
+      <span className="text-muted-foreground">{label}</span>
       {children}
     </label>
   )
 }
 
-export const inputClass = 'h-10 w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 text-sm'
-
 export function StatusTag({ status }) {
   const draft = status === 'Szkic' || status === 'Do akceptacji'
-  return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs ${draft ? 'border border-dashed border-neutral-500' : 'bg-neutral-200'}`}>
-      {status}
-    </span>
-  )
+  return <Badge variant={draft ? 'outline' : 'secondary'} className={draft ? 'border-dashed' : ''}>{status}</Badge>
 }
 
-/** Typ kampanii z ikoną „i”. W makiecie podpowiedź jest w atrybucie title. Docelowo Popover, który działa też po tapnięciu. */
+/** Typ kampanii z ikoną „i”. Podpowiedź otwiera się po kliknięciu lub tapnięciu. */
 export function PromotionTag({ promotion }) {
   const t = PROMOTION_TYPES[promotion?.type ?? 'none']
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-neutral-300 px-2 py-0.5 text-xs">
-      {t.short}
-      <span title={t.hint} aria-label={`Informacje: ${t.label}`} className="grid size-4 place-items-center rounded-full border border-neutral-400 text-[10px]">
-        i
-      </span>
+    <span className="relative z-10 inline-flex items-center gap-0.5 whitespace-nowrap">
+      <Badge variant="outline">{t.short}</Badge>
+      <InfoHint label={t.label}>
+        <strong className="block font-medium">{t.label}</strong>
+        {t.hint}
+      </InfoHint>
     </span>
   )
 }

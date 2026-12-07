@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { Drawer } from '@/components/Drawer'
-import { Button, Field, PageTitle, inputClass } from '@/components/ui-lofi'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/SelectField'
+import { Badge } from '@/components/ui/badge'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Field, PageTitle } from '@/components/ui-lofi'
 import { ROLES } from '@/config/variant'
 import { users } from '@/data/users'
 import { useAuth } from '@/lib/auth'
@@ -21,47 +26,43 @@ export function UsersView() {
           </div>
         ))}
       </dl>
-      <div className="overflow-x-auto rounded-lg border border-neutral-300">
-        <table className="w-full min-w-[560px] text-sm">
-          <thead className="bg-neutral-100 text-left text-xs uppercase text-neutral-600">
-            <tr>
-              <th className="px-3 py-2 font-medium">Imię i nazwisko</th>
-              <th className="px-3 py-2 font-medium">E-mail</th>
-              <th className="px-3 py-2 font-medium">Rola</th>
-              <th className="px-3 py-2 font-medium">Ostatnie logowanie</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="rounded-lg border border-border">
+        <Table className="min-w-[560px]">
+          <TableHeader className="bg-muted text-xs uppercase">
+            <TableRow>
+              <TableHead>Imię i nazwisko</TableHead>
+              <TableHead>E-mail</TableHead>
+              <TableHead>Rola</TableHead>
+              <TableHead>Ostatnie logowanie</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {users.map((u) => (
-              <tr key={u.id} className="border-t border-neutral-200">
-                <td className="whitespace-nowrap px-3 py-3 font-medium">
+              <TableRow key={u.id}>
+                <TableCell className="whitespace-nowrap  font-medium">
                   {u.name}
-                  {u.id === me.id && <span className="ml-2 rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-normal">to Ty</span>}
-                </td>
-                <td className="px-3 py-3">{u.email}</td>
-                <td className="px-3 py-3">
+                  {u.id === me.id && <Badge variant="secondary" className="ml-2">to Ty</Badge>}
+                </TableCell>
+                <TableCell>{u.email}</TableCell>
+                <TableCell>
                   {canEdit && u.id !== me.id ? (
-                    <select aria-label={`Rola: ${u.name}`} className={`${inputClass} h-8 w-auto`} defaultValue={u.role}>
-                      {Object.entries(ROLES).map(([id, r]) => <option key={id} value={id}>{r.label}</option>)}
-                    </select>
+                    <SelectField aria-label={`Rola: ${u.name}`} className="w-32" defaultValue={u.role} options={Object.entries(ROLES).map(([id, r]) => ({ value: id, label: r.label }))} />
                   ) : (
                     ROLES[u.role].label
                   )}
-                </td>
-                <td className="whitespace-nowrap px-3 py-3 tabular-nums">{u.lastLogin ? formatDate(u.lastLogin) : 'Zaproszenie wysłane'}</td>
-              </tr>
+                </TableCell>
+                <TableCell className="whitespace-nowrap  tabular-nums">{u.lastLogin ? formatDate(u.lastLogin) : 'Zaproszenie wysłane'}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <Drawer open={adding} title="Dodaj użytkownika" onClose={() => setAdding(false)} footer={<Button onClick={() => setAdding(false)}>Wyślij zaproszenie</Button>}>
         <div className="grid max-w-xl gap-4">
-          <Field label="Imię i nazwisko"><input className={inputClass} /></Field>
-          <Field label="E-mail"><input type="email" className={inputClass} placeholder="imie@firma.example" /></Field>
+          <Field label="Imię i nazwisko"><Input /></Field>
+          <Field label="E-mail"><Input type="email" placeholder="imie@firma.example" /></Field>
           <Field label="Rola">
-            <select className={inputClass} defaultValue="viewer">
-              {Object.entries(ROLES).map(([id, r]) => <option key={id} value={id}>{r.label}</option>)}
-            </select>
+            <SelectField defaultValue="viewer" options={Object.entries(ROLES).map(([id, r]) => ({ value: id, label: r.label }))} />
           </Field>
           <p className="rounded-md border border-dashed border-neutral-400 p-3 text-sm text-neutral-600">W makiecie zaproszenie nie jest wysyłane. Docelowo użytkownik dostanie e-mail z linkiem do ustawienia hasła.</p>
         </div>

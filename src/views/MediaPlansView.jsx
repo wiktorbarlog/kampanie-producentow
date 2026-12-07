@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
 import { ProducerDot } from '@/components/ProducerDot'
-import { Box, Button, PageTitle, PromotionTag, StatusTag, inputClass } from '@/components/ui-lofi'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Box, PageTitle, PromotionTag, StatusTag } from '@/components/ui-lofi'
 import { campaigns } from '@/data/mock'
 import { useAuth } from '@/lib/auth'
 import { producerById } from '@/lib/data'
@@ -25,7 +27,7 @@ export function MediaPlansView({ openId }) {
         {canEdit && <Button onClick={() => setEditing('new')}>Nowy media plan</Button>}
       </PageTitle>
       <div className="mb-6 max-w-sm">
-        <input type="search" aria-label="Szukaj kampanii lub producenta" placeholder="Szukaj kampanii lub producenta" className={inputClass} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Input type="search" aria-label="Szukaj kampanii lub producenta" placeholder="Szukaj kampanii lub producenta" className="h-10" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       <div className="grid gap-4">
         {groups.map(([producerId, list]) => (
@@ -33,13 +35,15 @@ export function MediaPlansView({ openId }) {
             <ul className="grid gap-2">
               {list.map((c) => (
                 <li key={c.id}>
-                  <button type="button" onClick={() => setEditing(c)} className="grid w-full gap-2 rounded-md border border-neutral-200 p-3 text-left text-sm hover:bg-neutral-50 md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_auto_auto_minmax(0,1fr)] md:items-center">
+                  <div className="relative grid w-full gap-2 rounded-md border border-border p-3 text-left text-sm hover:bg-muted/50 md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_auto_auto_minmax(0,1fr)] md:items-center">
+                    {/* Cały wiersz otwiera edytor. Ikona „i” leży nad przyciskiem, bo przycisków nie wolno zagnieżdżać. */}
+                    <button type="button" onClick={() => setEditing(c)} aria-label={`Otwórz media plan: ${c.name}`} className="absolute inset-0 rounded-md" />
                     <span className="font-medium">{c.name}</span>
                     <span className="tabular-nums text-neutral-600">{formatDate(c.start)} – {formatDate(c.end)}</span>
                     <StatusTag status={c.status} />
                     <PromotionTag promotion={c.promotion} />
                     <span className="tabular-nums md:text-right">{formatMoney(c.cost)}</span>
-                  </button>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -3,7 +3,9 @@ import { MediaPlanEditor } from '@/components/MediaPlanEditor'
 import { ProducerDot } from '@/components/ProducerDot'
 import { Segmented } from '@/components/Segmented'
 import { SlotDialog } from '@/components/SlotDialog'
-import { Box, Button, PageTitle, PromotionTag, inputClass } from '@/components/ui-lofi'
+import { Button } from '@/components/ui/button'
+import { DatePicker } from '@/components/DatePicker'
+import { Box, PageTitle, PromotionTag } from '@/components/ui-lofi'
 import { FORMATS, HALVES, TOP3_CLASSES, TOP3_SEASONS } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { activeOn, campaignById, laneKey, modelName, placementLabel, producerById, producerColor } from '@/lib/data'
@@ -39,7 +41,7 @@ function Pad({ position, items, compact = false, formatId }) {
       <div className={`flex flex-col items-start justify-between gap-2 rounded-lg border border-dashed border-neutral-400 bg-neutral-50 p-3 ${compact ? 'min-h-20' : 'min-h-28'}`}>
         <span className="text-xs text-neutral-500">P{position} · Wolne</span>
         {canEdit && (
-          <Button variant="outline" className="py-1" onClick={() => simple && open({ formatId, position })}>
+          <Button variant="outline" size="sm" onClick={() => simple && open({ formatId, position })}>
             Przypisz
           </Button>
         )}
@@ -51,13 +53,17 @@ function Pad({ position, items, compact = false, formatId }) {
   const c = campaignById[p.campaignId]
   const draft = c?.status === 'Szkic' || c?.status === 'Do akceptacji'
   return (
-    <button
-      type="button"
-      onClick={() => open({ formatId, position, placement: p })}
-      aria-label={`Pozycja ${position}: ${items.map((x) => producerById[x.producerId].name).join(', ')}`}
-      className={`flex min-w-0 flex-col items-start gap-1 rounded-lg border border-l-4 p-3 text-left ${compact ? 'min-h-20' : 'min-h-28'} ${conflict ? 'border-2 border-neutral-900 bg-neutral-200' : draft ? 'border-dashed border-neutral-600' : 'border-neutral-300 bg-white'}`}
+    <div
+      className={`relative flex min-w-0 flex-col items-start gap-1 rounded-lg border border-l-4 p-3 text-left hover:bg-muted/50 ${compact ? 'min-h-20' : 'min-h-28'} ${conflict ? 'border-2 border-neutral-900 bg-neutral-200' : draft ? 'border-dashed border-neutral-600' : 'border-neutral-300 bg-white'}`}
       style={conflict ? undefined : { borderLeftColor: producerColor(p.producerId), borderLeftStyle: 'solid' }}
     >
+      {/* Cała karta jest klikalna. Ikona „i” leży nad przyciskiem, bo przycisków nie wolno zagnieżdżać. */}
+      <button
+        type="button"
+        onClick={() => open({ formatId, position, placement: p })}
+        aria-label={`Pozycja ${position}: ${items.map((x) => producerById[x.producerId].name).join(', ')}`}
+        className="absolute inset-0 rounded-lg"
+      />
       <span className="text-xs text-neutral-500">P{position}{conflict && ' · Kolizja'}</span>
       <strong className="max-w-full truncate text-sm font-semibold">{items.map((x) => producerById[x.producerId].name).join(' / ')}</strong>
       {!compact && (
@@ -67,7 +73,7 @@ function Pad({ position, items, compact = false, formatId }) {
           {c && <PromotionTag promotion={c.promotion} />}
         </>
       )}
-    </button>
+    </div>
   )
 }
 
@@ -135,7 +141,7 @@ export function HomepageView() {
       <PageTitle title="Strona główna">
         <div className="flex items-center gap-2">
           <Button variant="outline" aria-label="Poprzedni dzień" onClick={() => setDate(addDays(date, -1))}>←</Button>
-          <input type="date" aria-label="Dzień" className={`${inputClass} w-auto`} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+          <DatePicker aria-label="Dzień" className="w-auto" value={date} onChange={setDate} />
           <Button variant="outline" aria-label="Następny dzień" onClick={() => setDate(addDays(date, 1))}>→</Button>
           <Button variant="ghost" onClick={() => setDate(todayIso())}>Dziś</Button>
         </div>

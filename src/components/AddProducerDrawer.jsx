@@ -1,5 +1,9 @@
 import { Drawer } from '@/components/Drawer'
-import { Button, Field, inputClass } from '@/components/ui-lofi'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/SelectField'
+import { Textarea } from '@/components/ui/textarea'
+import { Field } from '@/components/ui-lofi'
 import { TOP3_CLASSES } from '@/config/variant'
 import { producers } from '@/data/mock'
 
@@ -8,20 +12,14 @@ export function AddProducerDrawer({ open, onClose }) {
   return (
     <Drawer open={open} title="Dodaj producenta" onClose={onClose} footer={<Button onClick={onClose}>Dodaj producenta</Button>}>
       <div className="grid max-w-xl gap-4">
-        <Field label="Nazwa"><input className={inputClass} placeholder="np. Ondrix" /></Field>
+        <Field label="Nazwa"><Input placeholder="np. Ondrix" /></Field>
         <Field label="Segment (domyślna klasa TOP 3)">
-          <select className={inputClass} defaultValue="">
-            <option value="">Wybierz segment…</option>
-            {TOP3_CLASSES.map((c) => <option key={c}>{c}</option>)}
-          </select>
+          <SelectField placeholder="Wybierz segment…" defaultValue="" options={TOP3_CLASSES} />
         </Field>
         <Field label="Grupa (opcjonalnie)">
-          <select className={inputClass} defaultValue="">
-            <option value="">Bez grupy</option>
-            {producers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
+          <SelectField placeholder="Bez grupy" defaultValue="" options={producers.map((p) => ({ value: p.id, label: p.name }))} />
         </Field>
-        <Field label="Ustalone warunki"><textarea className={`${inputClass} h-24 py-2`} /></Field>
+        <Field label="Ustalone warunki"><Textarea className="h-24" /></Field>
         <div className="rounded-md border border-dashed border-neutral-400 bg-neutral-50 p-4 text-sm text-neutral-600">Kolor: tymczasowo z palety design systemu, docelowo kolor marki.</div>
       </div>
     </Drawer>

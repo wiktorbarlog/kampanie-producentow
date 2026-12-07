@@ -2,7 +2,12 @@ import { useState } from 'react'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
 import { ProducerDot } from '@/components/ProducerDot'
 import { InvoicePill, Stats } from '@/components/Stats'
-import { Box, Button, StatusTag, inputClass } from '@/components/ui-lofi'
+import { SelectField } from '@/components/SelectField'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Box, StatusTag } from '@/components/ui-lofi'
 import { INVOICE_STATUSES, SETTLEMENT_METHODS } from '@/config/variant'
 import { campaigns, models, producers } from '@/data/mock'
 import { useAuth } from '@/lib/auth'
@@ -145,31 +150,26 @@ export function BudgetsView({ year, producerId }) {
           <Box title={`Rozliczenie ${year}`}>
             <fieldset disabled={!canEdit} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
               <label htmlFor="b-h1" className="text-xs uppercase text-neutral-600">H1</label>
-              <input id="b-h1" type="number" step="1000" className={inputClass} value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} />
+              <Input id="b-h1" type="number" step="1000" value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} />
               <label htmlFor="b-h2" className="text-xs uppercase text-neutral-600">H2</label>
-              <input id="b-h2" type="number" step="1000" className={inputClass} value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} />
+              <Input id="b-h2" type="number" step="1000" value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} />
               <label htmlFor="b-method" className="text-xs uppercase text-neutral-600">Rozliczenie</label>
-              <select id="b-method" className={inputClass} value={b.method} onChange={(e) => set({ method: e.target.value })}>
-                <option value="">—</option>
-                {SETTLEMENT_METHODS.map((m) => <option key={m}>{m}</option>)}
-              </select>
+              <SelectField id="b-method" placeholder="—" value={b.method} onChange={(v) => set({ method: v })} options={SETTLEMENT_METHODS} />
               <label htmlFor="b-inv" className="text-xs uppercase text-neutral-600">Faktura</label>
-              <select id="b-inv" className={inputClass} value={b.invoiceStatus} onChange={(e) => set({ invoiceStatus: e.target.value })}>
-                {INVOICE_STATUSES.map((m) => <option key={m}>{m}</option>)}
-              </select>
+              <SelectField id="b-inv" value={b.invoiceStatus} onChange={(v) => set({ invoiceStatus: v })} options={INVOICE_STATUSES} />
               <label htmlFor="b-no" className="text-xs uppercase text-neutral-600">Nr faktury</label>
-              <input id="b-no" className={inputClass} value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
+              <Input id="b-no" value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
               <span className="text-xs uppercase text-neutral-600">Wyniki</span>
               <label className="flex items-center gap-2">
-                <input type="checkbox" checked={b.resultsSettled} onChange={(e) => set({ resultsSettled: e.target.checked })} /> rozliczone z producentem
+                <Checkbox checked={b.resultsSettled} onCheckedChange={(v) => set({ resultsSettled: v })} /> rozliczone z producentem
               </label>
             </fieldset>
           </Box>
           <Box title={`Ustalenia i notatki ${year}`}>
-            <textarea
+            <Textarea
               aria-label="Ustalenia i notatki"
               disabled={!canEdit}
-              className={`${inputClass} h-40 py-2`}
+              className="h-40"
               value={b.terms}
               onChange={(e) => set({ terms: e.target.value })}
             />

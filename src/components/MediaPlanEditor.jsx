@@ -1,5 +1,9 @@
 import { Drawer } from '@/components/Drawer'
-import { Button, Field, PromotionTag, inputClass } from '@/components/ui-lofi'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/SelectField'
+import { DatePicker } from '@/components/DatePicker'
+import { Field, PromotionTag } from '@/components/ui-lofi'
 import { CAMPAIGN_STATUSES, PROMOTION_TYPES } from '@/config/variant'
 import { producers } from '@/data/mock'
 import { useAuth } from '@/lib/auth'
@@ -43,35 +47,26 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', onClose }) {
       <Section title="Dane podstawowe">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Producent">
-            <select className={inputClass} defaultValue={campaign?.producerId ?? defaultProducerId}>
-              <option value="">Wybierz producenta…</option>
-              {producers.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
+            <SelectField placeholder="Wybierz producenta…" defaultValue={campaign?.producerId ?? defaultProducerId} options={producers.map((p) => ({ value: p.id, label: p.name }))} />
           </Field>
-          <Field label="Nazwa kampanii"><input className={inputClass} defaultValue={campaign?.name ?? ''} /></Field>
+          <Field label="Nazwa kampanii"><Input  defaultValue={campaign?.name ?? ''} /></Field>
           <Field label="Status">
-            <select className={inputClass} defaultValue={campaign?.status ?? 'Szkic'}>
-              {CAMPAIGN_STATUSES.map((s) => <option key={s}>{s}</option>)}
-            </select>
+            <SelectField defaultValue={campaign?.status ?? 'Szkic'} options={CAMPAIGN_STATUSES} />
           </Field>
-          <Field label="Pakiet"><input className={inputClass} defaultValue={campaign?.package ?? ''} /></Field>
-          <Field label="Start"><input type="date" className={inputClass} defaultValue={campaign?.start ?? ''} /></Field>
-          <Field label="Koniec"><input type="date" className={inputClass} defaultValue={campaign?.end ?? ''} /></Field>
-          <Field label="Koszt kampanii (USD)"><input inputMode="numeric" className={inputClass} defaultValue={campaign?.cost ?? ''} /></Field>
-          <Field label="Data media planu"><input type="date" className={inputClass} /></Field>
+          <Field label="Pakiet"><Input  defaultValue={campaign?.package ?? ''} /></Field>
+          <Field label="Start"><DatePicker defaultValue={campaign?.start ?? ''} /></Field>
+          <Field label="Koniec"><DatePicker defaultValue={campaign?.end ?? ''} /></Field>
+          <Field label="Koszt kampanii (USD)"><Input inputMode="numeric"  defaultValue={campaign?.cost ?? ''} /></Field>
+          <Field label="Data media planu"><DatePicker /></Field>
         </div>
       </Section>
 
       <Section title="Typ kampanii">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Typ">
-            <select className={inputClass} defaultValue={campaign?.promotion?.type ?? 'none'}>
-              {Object.entries(PROMOTION_TYPES).map(([id, t]) => <option key={id} value={id}>{t.label}</option>)}
-            </select>
+            <SelectField defaultValue={campaign?.promotion?.type ?? 'none'} options={Object.entries(PROMOTION_TYPES).map(([id, t]) => ({ value: id, label: t.label }))} />
           </Field>
-          <Field label="Nagroda"><input className={inputClass} defaultValue={campaign?.promotion?.prize ?? ''} placeholder="np. 50 × 1 000 USD" /></Field>
+          <Field label="Nagroda"><Input  defaultValue={campaign?.promotion?.prize ?? ''} placeholder="np. 50 × 1 000 USD" /></Field>
         </div>
         {campaign && <PromotionTag promotion={campaign.promotion} />}
       </Section>

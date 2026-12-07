@@ -1,28 +1,22 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource/geist/400.css";
+@import "@fontsource/geist/500.css";
+@import "@fontsource/geist/600.css";
+@import "@fontsource/fragment-mono/400.css";
+/* Design system Sequencer: jedyne źródło wartości (kolory, typografia, promienie, kolory producentów).
+   Zastępuje bloki :root, .dark, @theme inline i @layer base z `shadcn init`. Motyw tylko jasny. */
+@import "./styles/tokens.css";
 
-/* Makieta lo-fi (etap 1): domyślna paleta Tailwind, bez design systemu. */
-html {
-  color-scheme: light;
-}
-body {
-  @apply bg-white text-neutral-900 antialiased;
-}
+@custom-variant dark (&:is(.dark *));
 
-/* Kolory producentów z design systemu (tokens.css, --producer-1…14). Tymczasowe:
-   po podmianie na prawdziwych producentów dostaną kolory marek. Biały tekst ma na każdym kontrast ≥ 4.5:1. */
-:root {
-  --producer-1: #0022b1;
-  --producer-2: #b84a00;
-  --producer-3: #00747a;
-  --producer-4: #5a3fa0;
-  --producer-5: #4d6b1a;
-  --producer-6: #9b2c3c;
-  --producer-7: #1f5f8b;
-  --producer-8: #8a6400;
-  --producer-9: #2d6a4f;
-  --producer-10: #8b3f8f;
-  --producer-11: #343433;
-  --producer-12: #7a4a1f;
-  --producer-13: #3a4fd6;
-  --producer-14: #5c5c5a;
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }

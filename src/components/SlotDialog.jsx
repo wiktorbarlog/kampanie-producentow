@@ -1,11 +1,16 @@
 import { useState } from 'react'
-import { Drawer } from '@/components/Drawer'
-import { Button, Field, inputClass } from '@/components/ui-lofi'
+import { CreatableCombobox } from '@/components/CreatableCombobox'
+import { SelectField } from '@/components/SelectField'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Field } from '@/components/ui-lofi'
 import { formatLabel } from '@/config/variant'
 import { models, producers } from '@/data/mock'
 import { useAuth } from '@/lib/auth'
 import { modelName } from '@/lib/data'
 import { removePlacement, savePlacement } from '@/lib/store'
+
+const producerOptions = [...producers].sort((a, b) => a.name.localeCompare(b.name, 'pl')).map((p) => ({ value: p.id, label: p.name }))
 
 /**
  * Pozycja w formatach „Nowe opony” i „Cena/jakość”: tylko producent i model opony.
@@ -17,8 +22,7 @@ export function SlotDialog({ slot, onClose }) {
   const [producerId, setProducerId] = useState(existing?.producerId ?? '')
   const [model, setModel] = useState(existing ? modelName(existing) : '')
   const [error, setError] = useState('')
-  const sorted = [...producers].sort((a, b) => a.name.localeCompare(b.name, 'pl'))
-  const suggestions = models.filter((m) => m.producerId === producerId)
+  const suggestions = models.filter((m) => m.producerId === producerId).map((m) => m.name)
 
   const save = () => {
     if (!producerId || !model.trim()) {
@@ -40,42 +44,33 @@ export function SlotDialog({ slot, onClose }) {
   }
 
   return (
-    <Drawer
-      open
-      size="sm"
-      title={`${formatLabel(slot.formatId)} · pozycja ${slot.position}`}
-      onClose={onClose}
-      footer={
-        canEdit && (
-          <>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{formatLabel(slot.formatId)} · pozycja {slot.position}</DialogTitle>
+        </DialogHeader>
+        <form id="slot-form" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); save() }}>
+          <fieldset disabled={!canEdit} className="contents">
+            <Field label="Producent">
+              <SelectField placeholder="Wybierz producenta…" value={producerId} onChange={(v) => { setProducerId(v); setError('') }} options={producerOptions} />
+            </Field>
+            <Field label="Model opony (bieżnik)">
+              <CreatableCombobox value={model} onChange={(v) => { setModel(v); setError('') }} options={suggestions} placeholder="np. Nebula Core" addLabel="Dodaj model" />
+            </Field>
+          </fieldset>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        </form>
+        {canEdit && (
+          <DialogFooter>
             {existing && (
-              <Button variant="outline" className="mr-auto" onClick={() => { removePlacement(existing.id); onClose() }}>
+              <Button variant="outline" className="sm:mr-auto" onClick={() => { removePlacement(existing.id); onClose() }}>
                 Zwolnij pozycję
               </Button>
             )}
-            <Button onClick={save}>Zapisz</Button>
-          </>
-        )
-      }
-    >
-      <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); save() }}>
-        <fieldset disabled={!canEdit} className="contents">
-          <Field label="Producent">
-            <select className={inputClass} value={producerId} onChange={(e) => { setProducerId(e.target.value); setError('') }}>
-              <option value="">Wybierz producenta…</option>
-              {sorted.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </Field>
-          <Field label="Model opony (bieżnik)">
-            <input className={inputClass} list="slot-models" value={model} onChange={(e) => { setModel(e.target.value); setError('') }} placeholder="np. Nebula Core" />
-            <datalist id="slot-models">
-              {suggestions.map((m) => <option key={m.id} value={m.name} />)}
-            </datalist>
-          </Field>
-        </fieldset>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-        <button type="submit" hidden />
-      </form>
-    </Drawer>
+            <Button type="submit" form="slot-form">Zapisz</Button>
+          </DialogFooter>
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }

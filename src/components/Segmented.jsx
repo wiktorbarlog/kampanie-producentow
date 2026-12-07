@@ -1,18 +1,23 @@
-/** Przełącznik segmentowy (makieta). W etapie 2 zastąpi go ToggleGroup z shadcn/ui. */
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+
+/** Przełącznik segmentowy na ToggleGroup z shadcn/ui. Zawsze jedna opcja wybrana. */
 export function Segmented({ label, options, value, onChange }) {
   return (
-    <div role="group" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-md bg-neutral-100 p-1">
+    <ToggleGroup
+      aria-label={label}
+      variant="outline"
+      value={[String(value)]}
+      onValueChange={(v) => {
+        const next = v.find((x) => x !== String(value))
+        if (next != null) onChange(options.find((o) => String(o.value) === next).value)
+      }}
+      className="max-w-full overflow-x-auto"
+    >
       {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={o.value === value}
-          onClick={() => onChange(o.value)}
-          className={`flex-none rounded px-3 py-1 text-sm ${o.value === value ? 'bg-white font-medium text-neutral-900' : 'text-neutral-600'}`}
-        >
+        <ToggleGroupItem key={o.value} value={String(o.value)} className="flex-none">
           {o.label}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   )
 }
