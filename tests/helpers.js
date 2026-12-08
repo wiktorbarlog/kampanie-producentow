@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test'
 
 export const MOBILE = { width: 375, height: 812 }
-export const ROUTES = ['kalendarz', 'strona-glowna', 'media-plany', 'budzety', 'rozliczenia']
+export const ROUTES = ['strona-glowna', 'kalendarz', 'media-plany', 'budzety', 'rozliczenia']
 
 /** Logowanie kontem demo (karta pod formularzem wypełnia pola). Każdy test ma czystą przeglądarkę, jak incognito. */
 export async function login(page, account = 'Edycja') {
   await page.goto('/')
   await page.getByRole('button', { name: new RegExp(`^${account}`) }).click()
   await page.getByRole('button', { name: 'Zaloguj' }).click()
-  await expect(page.getByRole('heading', { name: 'Kalendarz formatów' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Strona główna', level: 1 })).toBeVisible()
 }
 
 export const go = async (page, route) => {

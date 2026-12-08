@@ -11,8 +11,10 @@ for (const [name, viewport] of [['1440 px', { width: 1440, height: 900 }], ['375
       const errors = collectErrors(page)
       const formats = (editor) => editor.locator('section').filter({ has: page.getByRole('heading', { name: 'Formaty na stronie' }) })
 
-      // 1. Logowanie kontem Edycja → kalendarz z seed.
+      // 1. Logowanie kontem Edycja → Strona główna z seed, potem Kalendarz formatów.
       await login(page)
+      await expect(box(page, 'Branding')).toBeVisible()
+      await go(page, 'kalendarz')
       await expect(box(page, /^Kolizje/)).toBeVisible()
 
       // 2. Rozliczenia → „+ Producent”: Ondrix (Premium).

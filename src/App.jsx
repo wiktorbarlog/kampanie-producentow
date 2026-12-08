@@ -25,10 +25,10 @@ function Workspace() {
   // Subskrypcja całego stanu: każda zmiana danych odświeża widoki.
   useStore()
   const [confirmReset, setConfirmReset] = useState(false)
-  const [hash, param] = useHashRoute('kalendarz').split('/')
+  const [hash, param] = useHashRoute(NAV[0].id).split('/')
   // Stary adres #producenci prowadzi do Budżetów.
   const known = hash === 'producenci' ? 'budzety' : hash
-  const route = NAV.some((n) => n.id === known) || HIDDEN_ROUTES.includes(known) ? known : 'kalendarz'
+  const route = NAV.some((n) => n.id === known) || HIDDEN_ROUTES.includes(known) ? known : NAV[0].id
   const [year, setYear] = useState(() => +todayIso().slice(0, 4))
   // Nowy widok lub inny producent zaczyna się od góry strony.
   useEffect(() => {

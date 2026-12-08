@@ -19,7 +19,7 @@ Konta demo są też wypisane pod formularzem logowania. Kliknięcie konta wypeł
 W wersji kursowej logowanie działa w przeglądarce i tylko symuluje role na fikcyjnych danych.
 
 ## Pełny flow (około 3 minut)
-1. Otwórz aplikację i zaloguj się kontem **Edycja** → Kalendarz formatów z danymi demo.
+1. Otwórz aplikację i zaloguj się kontem **Edycja** → Strona główna na dziś z danymi demo; obok Kalendarz formatów z całym sezonem i listą kolizji.
 2. **Rozliczenia** → „+ Producent”: dodaj „Ondrix” (segment Premium).
 3. **Media plany** → „Nowy media plan”: producent Ondrix, nazwa „Ondrix – zima”, koszt 12 000 USD, typ „Konkurs wewnętrzny”, nagroda „20 × 500 USD”, warunki: 4 szt., sezony Zimowe i Całoroczne, rozmiar od 17″. Podgląd pokazuje: „Kup komplet (4 szt.) produktów zimowych lub całorocznych marki Ondrix w rozmiarze 17″ i większym.” Zapisz.
 4. W tym media planie: „Formaty na stronie” → „+ Zarezerwuj format” → Branding → Zapisz. Pojawia się „Oznaczenie (wymagane przez Branding)”.
@@ -31,8 +31,8 @@ W wersji kursowej logowanie działa w przeglądarce i tylko symuluje role na fik
 10. Odśwież stronę: dane zostają. „Przywróć dane demo” w stopce wraca do danych startowych.
 
 ## Co działa
+- Strona główna na wybrany dzień (widok startowy): pady Brandingu (8), TOP 3 (3 klasy × 3 sezony), Nowe i Cena/jakość z „+” i „−”, przypisywanie pozycji z ostrzeżeniem o kolizji.
 - Kalendarz formatów: tory pozycji w półroczach H1/H2, obłożenie na dziś, lista kolizji.
-- Strona główna na wybrany dzień: pady Brandingu (8), TOP 3 (3 klasy × 3 sezony), Nowe i Cena/jakość z „+” i „−”, przypisywanie pozycji z ostrzeżeniem o kolizji.
 - Media plany: edytor z typem kampanii, warunkami promocji (zdanie na żywo), działaniami i pakietami, rezerwacją formatów; oznaczenie tworzy się automatycznie. „Pobierz” zapisuje media plan jako Excel (.xlsx) albo PDF.
 - Budżety (karta producenta: umowa, media plany na osi roku, rozliczenie, ustalenia) i Rozliczenia (umowy, faktury, wyniki, dodawanie producenta).
 - Dane zapisują się w przeglądarce (`localStorage`) i zostają po odświeżeniu. W stopce: „Przywróć dane demo”.

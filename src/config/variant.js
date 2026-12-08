@@ -58,10 +58,10 @@ export const PROMOTION_TYPES = {
   none: { label: 'Tylko widoczność', short: 'Widoczność', hint: 'Kampania bez nagrody dla klienta: tylko ekspozycja na stronie.' },
 }
 
-// Widoki aplikacji w kolejności nawigacji. Użytkownicy są w menu konta, nie w pasku.
+// Widoki aplikacji w kolejności nawigacji. Pierwszy jest stroną startową (po zalogowaniu i pod logo). Użytkownicy są w menu konta, nie w pasku.
 export const NAV = [
-  { id: 'kalendarz', label: 'Kalendarz formatów' },
   { id: 'strona-glowna', label: 'Strona główna' },
+  { id: 'kalendarz', label: 'Kalendarz formatów' },
   { id: 'media-plany', label: 'Media plany' },
   { id: 'budzety', label: 'Budżety' },
   { id: 'rozliczenia', label: 'Rozliczenia' },
