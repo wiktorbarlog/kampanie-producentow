@@ -48,10 +48,10 @@ export const CAMPAIGN_STATUSES = [
 
 // Typy kampanii: etykieta, skrót i tekst podpowiedzi „i”.
 export const PROMOTION_TYPES = {
-  contest: { label: 'Konkurs', short: 'Konkurs', hint: 'Konkurs organizujemy my. Nagrody przyznajemy zwycięzcom według regulaminu.' },
+  contest: { label: 'Konkurs wewnętrzny', short: 'Konkurs wewn.', hint: 'Konkurs organizujemy my. Nagrody przyznajemy zwycięzcom według regulaminu.' },
+  contest_external: { label: 'Konkurs zewnętrzny', short: 'Konkurs zewn.', hint: 'Organizatorem jest producent. Klient rejestruje się u producenta, a nagrody przyznaje i wysyła producent. Zwykle jedna taka kampania w sezonie.' },
   cashback_internal: { label: 'Cashback / voucher (wewnętrzny)', short: 'Cashback wewn.', hint: 'Organizatorem jesteśmy my. Wysyłamy voucher lub zwrot każdemu klientowi, który spełni warunki.' },
   cashback_external: { label: 'Cashback (zewnętrzny)', short: 'Cashback zewn.', hint: 'Organizatorem jest producent. Klient rejestruje zakup u producenta i od niego dostaje gwarantowaną nagrodę. My nie wysyłamy nagród.' },
-  contest_external: { label: 'Konkurs zewnętrzny', short: 'Konkurs zewn.', hint: 'Organizatorem jest producent. Klient rejestruje się u producenta, a nagrody przyznaje i wysyła producent. Zwykle jedna taka kampania w sezonie.' },
   gift: { label: 'Gadżet gwarantowany', short: 'Gadżet', hint: 'Po zakupie wysyłamy klientowi gwarantowany gadżet.' },
   discount: { label: 'Rabat lub kod rabatowy', short: 'Rabat', hint: 'Klient dostaje rabat na produkty z kampanii: automatycznie (%) albo po wpisaniu kodu.' },
   custom: { label: 'Niestandardowa', short: 'Niestandardowa', hint: 'Kampania na innych zasadach. Opisz, kto organizuje, kto przekazuje nagrodę i co dostaje klient.' },

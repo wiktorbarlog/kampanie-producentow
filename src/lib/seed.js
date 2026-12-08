@@ -37,7 +37,7 @@ export function buildSeed(today = todayIso()) {
       updatedBy: null,
     })),
     placements: placements.map((p) => ({ ...p, start: d(p.start), end: d(p.end) })),
-    budgets: budgets.map((b) => ({ ...b })),
+    budgets: budgets.map((b) => ({ ...b, year: b.year + (+d(ANCHOR).slice(0, 4) - +ANCHOR.slice(0, 4)) })),
     capacity: { new: 8, value: 8 },
   }
 }

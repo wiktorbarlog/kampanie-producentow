@@ -22,10 +22,10 @@ import {
 } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { phaseOf, placementLabel, producerById } from '@/lib/data'
-import { formatDate, formatShortDate } from '@/lib/format'
+import { formatDate, formatShortDate, todayIso } from '@/lib/format'
 import { downloadXlsx, mediaPlanDocument } from '@/lib/mediaPlanExport'
 import { packageActions } from '@/lib/seed'
-import { badgeRequiredBy, deleteCampaign, duplicateCampaign, removePlacement, saveCampaign, useStore } from '@/lib/store'
+import { addModel, badgeRequiredBy, deleteCampaign, duplicateCampaign, removePlacement, saveCampaign, useStore } from '@/lib/store'
 import { conditionsSentence } from '@/lib/text'
 
 const FORMAT_OPTIONS = [{ value: '', label: '—' }, ...FORMATS.map((f) => ({ value: f.id, label: f.label }))]
@@ -55,6 +55,31 @@ function Chips({ options, value, onChange, label }) {
           </button>
         )
       })}
+    </div>
+  )
+}
+
+/** Wpisanie nowego modelu w warunkach promocji: model trafia do producenta i od razu jest zaznaczony. */
+function AddModel({ producerId, season, onAdded }) {
+  const [name, setName] = useState('')
+  const [error, setError] = useState('')
+  const add = () => {
+    if (!producerId) return setError('Najpierw wybierz producenta.')
+    const res = addModel(producerId, name, season)
+    if (res.error) return setError(res.error)
+    onAdded(res.model)
+    setName('')
+    setError('')
+  }
+  return (
+    <div className="mt-1 grid gap-1">
+      <div className="flex max-w-md gap-2">
+        <Input aria-label="Nowy model" placeholder="Wpisz nazwę modelu, np. Ondrix Aero 2" value={name}
+          onChange={(e) => { setName(e.target.value); setError('') }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} />
+        <Button type="button" variant="outline" onClick={add}>+ Dodaj model</Button>
+      </div>
+      {error && <p role="alert" className="text-caption text-phase-warn-foreground">{error}</p>}
     </div>
   )
 }
@@ -100,7 +125,7 @@ function validate(d) {
 }
 
 /** Edytor media planu w panelu bocznym (kompendium §10). Otwiera się nad bieżącym widokiem. */
-export function MediaPlanEditor({ campaign, defaultProducerId = '', year = 2026, onClose }) {
+export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +todayIso().slice(0, 4), onClose }) {
   const { canEdit, user } = useAuth()
   const { placements, models, campaigns } = useStore()
   const [d, setD] = useState(() => (campaign ? structuredClone(campaign) : blank(defaultProducerId, year)))
@@ -285,11 +310,10 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = 2026,
                 {d.conditions.scope === 'models' && (
                   <div className="sm:col-span-2">
                     <Field label="Modele">
-                      {producerModels.length ? (
+                      {producerModels.length > 0 && (
                         <Chips label="Modele" options={producerModels.map((m) => m.name)} value={producerModels.filter((m) => d.conditions.modelIds?.includes(m.id)).map((m) => m.name)} onChange={(names) => setCond({ modelIds: producerModels.filter((m) => names.includes(m.name)).map((m) => m.id) })} />
-                      ) : (
-                        <span className="text-sm text-muted-foreground">Producent nie ma modeli. Dodaj je na karcie producenta w Budżetach.</span>
                       )}
+                      {canEdit && <AddModel producerId={d.producerId} season={d.conditions.seasons?.length === 1 ? d.conditions.seasons[0] : 'Zimowe'} onAdded={(m) => setCond({ modelIds: [...new Set([...(d.conditions.modelIds ?? []), m.id])] })} />}
                     </Field>
                   </div>
                 )}

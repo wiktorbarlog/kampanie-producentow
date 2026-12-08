@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { todayIso } from '@/lib/format'
 import { toast } from 'sonner'
 import { AppHeader } from '@/components/AppHeader'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -28,7 +29,7 @@ function Workspace() {
   // Stary adres #producenci prowadzi do Budżetów.
   const known = hash === 'producenci' ? 'budzety' : hash
   const route = NAV.some((n) => n.id === known) || HIDDEN_ROUTES.includes(known) ? known : 'kalendarz'
-  const [year, setYear] = useState(2026)
+  const [year, setYear] = useState(() => +todayIso().slice(0, 4))
   // Nowy widok lub inny producent zaczyna się od góry strony.
   useEffect(() => {
     window.scrollTo(0, 0)

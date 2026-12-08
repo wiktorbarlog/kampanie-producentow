@@ -1,8 +1,19 @@
 import { AccountMenu } from '@/components/AccountMenu'
 import { Segmented } from '@/components/Segmented'
 import { APP_NAME, LOGO_SRC, NAV } from '@/config/variant'
+import { todayIso } from '@/lib/format'
+import { useStore } from '@/lib/store'
+
+/** Lata w przełączniku: bieżący i następny oraz każdy rok, w którym są kampanie lub budżety. Nowy rok pojawia się sam. */
+function useYears() {
+  const { campaigns, budgets } = useStore()
+  const now = +todayIso().slice(0, 4)
+  const years = new Set([now, now + 1, ...campaigns.map((c) => c.year), ...budgets.map((b) => b.year)])
+  return [...years].filter(Boolean).sort((a, b) => a - b).map((y) => ({ value: y, label: String(y) }))
+}
 
 export function AppHeader({ route, year, onYearChange }) {
+  const years = useYears()
   return (
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-header backdrop-blur-md">
       <div className="mx-auto flex min-h-header max-w-app flex-wrap items-center gap-x-6 gap-y-3 px-page py-3">
@@ -25,7 +36,7 @@ export function AppHeader({ route, year, onYearChange }) {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-3">
-          <Segmented label="Rok" options={[{ value: 2026, label: '2026' }, { value: 2027, label: '2027' }]} value={year} onChange={onYearChange} />
+          <Segmented label="Rok" options={years} value={year} onChange={onYearChange} />
           <AccountMenu />
         </div>
       </div>

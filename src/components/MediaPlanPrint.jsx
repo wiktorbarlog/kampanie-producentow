@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { APP_NAME, LOGO_SRC } from '@/config/variant'
 
 function Table({ head, rows, empty }) {
   if (!rows.length) return <p style={{ color: '#666' }}>{empty}</p>
@@ -24,7 +25,10 @@ const h2 = { fontSize: 13, fontWeight: 600, margin: '18px 0 6px' }
 export function MediaPlanPrint({ doc }) {
   return createPortal(
     <div style={{ fontFamily: 'Geist, system-ui, sans-serif', fontSize: 11, lineHeight: 1.45 }}>
-      <p style={{ fontSize: 10, color: '#666', margin: 0 }}>Media plan · {doc.producer}</p>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #ddd', paddingBottom: 10, marginBottom: 14 }}>
+        <img src={LOGO_SRC} alt={APP_NAME} style={{ height: 28, width: 'auto' }} />
+        <span style={{ fontSize: 10, color: '#666' }}>Media plan · {doc.producer}</span>
+      </header>
       <h1 style={{ fontSize: 20, fontWeight: 600, margin: '2px 0 4px' }}>{doc.title}</h1>
       {doc.sections.map((s) => (
         <section key={s.title} style={{ breakInside: 'avoid' }}>
