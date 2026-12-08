@@ -23,7 +23,7 @@ W wersji kursowej logowanie działa w przeglądarce i tylko symuluje role na fik
 2. **Rozliczenia** → „+ Producent”: dodaj „Ondrix” (segment Premium).
 3. **Media plany** → „Nowy media plan”: producent Ondrix, nazwa „Ondrix – zima”, koszt 12 000 USD, typ „Konkurs wewnętrzny”, nagroda „20 × 500 USD”, warunki: 4 szt., sezony Zimowe i Całoroczne, rozmiar od 17″. Podgląd pokazuje: „Kup komplet (4 szt.) produktów zimowych lub całorocznych marki Ondrix w rozmiarze 17″ i większym.” Zapisz.
 4. W tym media planie: „Formaty na stronie” → „+ Zarezerwuj format” → Branding → Zapisz. Pojawia się „Oznaczenie (wymagane przez Branding)”.
-5. **Strona główna**: Branding ma 7/8. Kliknij wolną pozycję 8 → kampania Ondrix → Zapisz. Licznik 8/8, dziewiątej pozycji nie ma, podpowiedź o limicie.
+5. **Strona główna**: Branding ma 7/8. Kliknij wolną pozycję 8 → producent Ondrix (jego jedyna kampania wybiera się sama) → Zapisz. Licznik 8/8, dziewiątej pozycji nie ma, podpowiedź o limicie.
 6. Nowe opony samochodowe (8/8): „Dodaj pozycję” → pozycja 9 → producent Ondrix, wpisz model „Ondrix Aero 2” („+ Dodaj model”) → Zapisz.
 7. Media plan Ondrix → „+ Zarezerwuj format” → TOP 3 · Premium · Zimowe, pozycja 1 (zajęta) → ostrzeżenie o kolizji → „Zapisz mimo kolizji”. Na stronie głównej pad P1 pokazuje „Kolizja”.
 8. **Kalendarz formatów**: kampania na torach Branding P8, Nowe P9 i TOP 3, kolizja na liście. Zmiana dat rezerwacji TOP 3 (start po końcu zajętej) usuwa kolizję.

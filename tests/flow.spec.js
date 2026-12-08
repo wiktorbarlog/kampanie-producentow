@@ -57,7 +57,8 @@ for (const [name, viewport] of [['1440 px', { width: 1440, height: 900 }], ['375
       await expect(branding.getByText('7/8')).toBeVisible()
       await branding.getByRole('button', { name: 'Pozycja 8: wolna, przypisz' }).click()
       let dialog = page.getByRole('dialog', { name: 'Branding · pozycja 8' })
-      await choose(page, dialog, 'Wybierz kampanię…', 'Ondrix – Ondrix – zima')
+      await choose(page, dialog, 'Wybierz producenta…', 'Ondrix')
+      await expect(dialog.getByRole('combobox').filter({ hasText: 'Ondrix – zima' })).toBeVisible() // jedyna kampania wybiera się sama
       await expect(dialog.getByRole('status')).toHaveCount(0)
       await dialog.getByRole('button', { name: 'Zapisz', exact: true }).click()
       await expect(branding.getByText('8/8 · brak wolnych pozycji')).toBeVisible()

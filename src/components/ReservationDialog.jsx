@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Field } from '@/components/ui-lofi'
 import { TOP3_CLASSES, TOP3_SEASONS, formatLabel } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
-import { campaignById, conflictsFor, producerById } from '@/lib/data'
+import { activeProducers, campaignById, conflictsFor, producerById } from '@/lib/data'
 import { formatShortDate } from '@/lib/format'
 import { badgeRequiredBy, removePlacement, restorePlacements, savePlacement, useStore } from '@/lib/store'
 
@@ -26,7 +26,7 @@ export function undoToast(message, snapshot) {
  */
 export function ReservationDialog({ initial, lock = {}, onClose, onOpenCampaign }) {
   const { canEdit } = useAuth()
-  const { campaigns, placements, models } = useStore()
+  const { campaigns, placements, producers } = useStore()
   const [p, setP] = useState(() => {
     const c = campaignById[initial.campaignId]
     const cls = initial.top3Class ?? producerById[c?.producerId]?.segment ?? 'Premium'
@@ -35,16 +35,31 @@ export function ReservationDialog({ initial, lock = {}, onClose, onOpenCampaign 
   const [error, setError] = useState('')
   const isNew = !p.id
   const campaign = campaignById[p.campaignId]
+  const [producerId, setProducerId] = useState(campaign?.producerId ?? '')
   const set = (patch) => {
     setP((x) => ({ ...x, ...patch }))
     setError('')
   }
 
-  const campaignOptions = campaigns
-    .filter((c) => c.status !== 'Odrzucony')
-    .map((c) => ({ value: c.id, label: `${producerById[c.producerId]?.name ?? '?'} – ${c.name}` }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'pl'))
-  const producerModels = models.filter((m) => m.producerId === campaign?.producerId)
+  // Najpierw producent, potem jego kampania (bez modelu: kompendium D-27).
+  const live = campaigns.filter((c) => c.status !== 'Odrzucony')
+  const producerOptions = activeProducers(producers)
+    .filter((x) => live.some((c) => c.producerId === x.id))
+    .map((x) => ({ value: x.id, label: x.name }))
+  const campaignOptions = live
+    .filter((c) => c.producerId === producerId)
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .map((c) => ({ value: c.id, label: c.name }))
+  const pickCampaign = (id) => {
+    const c = campaignById[id]
+    set({ campaignId: id, start: c.start, end: c.end, ...(lock.position ? {} : { top3Class: producerById[c.producerId]?.segment || p.top3Class }) })
+  }
+  const pickProducer = (id) => {
+    setProducerId(id)
+    const own = live.filter((c) => c.producerId === id)
+    if (own.length === 1) pickCampaign(own[0].id)
+    else set({ campaignId: undefined })
+  }
 
   // Pozycje z opisem zajętości w wybranych datach (§12.8 pkt 1).
   const occupant = (pos) => {
@@ -65,15 +80,16 @@ export function ReservationDialog({ initial, lock = {}, onClose, onOpenCampaign 
   const required = !isNew && p.formatId === 'badge' ? badgeRequiredBy(p) : null
 
   const save = () => {
+    if (!producerId && !lock.campaign) return setError('Wybierz producenta.')
     if (!p.campaignId) return setError('Wybierz kampanię.')
     if (!p.formatId) return setError('Wybierz format.')
     if (!p.start || !p.end) return setError('Podaj daty rezerwacji.')
     if (p.end < p.start) return setError('Koniec rezerwacji jest przed startem.')
     const clean = { ...p, producerId: campaign.producerId }
+    delete clean.modelId
     if (clean.formatId !== 'top3') {
       delete clean.top3Class
       delete clean.top3Season
-      delete clean.modelId
     }
     if (clean.formatId === 'badge') clean.position = null
     // Przypisanie z padu: jeśli kampania ma już rezerwację tego formatu „do rozmieszczenia”, dostaje ona pozycję.
@@ -114,21 +130,22 @@ export function ReservationDialog({ initial, lock = {}, onClose, onOpenCampaign 
         <form id="reservation-form" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save() }}>
           <fieldset disabled={!canEdit} className="contents">
             {lock.campaign ? (
-              campaign && <p className="text-sm sm:col-span-2"><span className="text-muted-foreground">Kampania: </span>{producerById[campaign.producerId]?.name} – {campaign.name}</p>
+              campaign && <p className="text-sm sm:col-span-2"><span className="text-muted-foreground">Kampania: </span>{campaign.name}</p>
             ) : (
-              <div className="sm:col-span-2">
+              <>
+                <Field label="Producent">
+                  <SelectField placeholder="Wybierz producenta…" value={producerId} options={producerOptions} onChange={pickProducer} />
+                </Field>
                 <Field label="Kampania">
                   <SelectField
-                    placeholder="Wybierz kampanię…"
+                    placeholder={producerId ? 'Wybierz kampanię…' : 'Najpierw wybierz producenta'}
+                    disabled={!producerId}
                     value={p.campaignId ?? ''}
                     options={campaignOptions}
-                    onChange={(id) => {
-                      const c = campaignById[id]
-                      set({ campaignId: id, start: c.start, end: c.end, ...(lock.position ? {} : { top3Class: producerById[c.producerId]?.segment || p.top3Class }) })
-                    }}
+                    onChange={pickCampaign}
                   />
                 </Field>
-              </div>
+              </>
             )}
             {!lock.format && (
               <div className="sm:col-span-2">
@@ -142,13 +159,6 @@ export function ReservationDialog({ initial, lock = {}, onClose, onOpenCampaign 
                 <Field label="Klasa"><SelectField value={p.top3Class} options={TOP3_CLASSES} onChange={(v) => set({ top3Class: v })} /></Field>
                 <Field label="Sezon"><SelectField value={p.top3Season} options={TOP3_SEASONS} onChange={(v) => set({ top3Season: v })} /></Field>
               </>
-            )}
-            {p.formatId === 'top3' && (
-              <div className="sm:col-span-2">
-                <Field label="Model (opcjonalnie)">
-                  <SelectField placeholder="Bez modelu" value={p.modelId ?? ''} options={[{ value: '', label: 'Bez modelu' }, ...producerModels.map((m) => ({ value: m.id, label: m.name }))]} onChange={(v) => set({ modelId: v || undefined })} />
-                </Field>
-              </div>
             )}
             {p.formatId && p.formatId !== 'badge' && !lock.position && (
               <div className="sm:col-span-2">
