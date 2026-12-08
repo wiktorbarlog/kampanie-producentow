@@ -63,7 +63,7 @@ export const campaigns = [
 ]
 
 const homepagePlacements = [
-  // Branding: 7/8 zajęte 03.12.2026, pozycja 8 wolna do 19.12.
+  // Branding: 7/8 zajęte w dniu startu (ANCHOR), pozycja 8 wolna (flow §13 krok 5). Orbiqa przejmuje P2 po Hexalon od 21.12.
   { id: 'p1', campaignId: 'c-kortexa', producerId: 'kortexa', formatId: 'branding', position: 1, start: '2026-10-15', end: '2027-01-15' },
   { id: 'p2', campaignId: 'c-lumivo', producerId: 'lumivo', formatId: 'branding', position: 2, start: '2026-10-15', end: '2026-10-31' },
   { id: 'p3', campaignId: 'c-hexalon', producerId: 'hexalon', formatId: 'branding', position: 2, start: '2026-11-01', end: '2026-12-20' },
@@ -72,7 +72,7 @@ const homepagePlacements = [
   { id: 'p6', campaignId: 'c-fluxora', producerId: 'fluxora', formatId: 'branding', position: 5, start: '2026-11-01', end: '2026-12-15' },
   { id: 'p7', campaignId: 'c-draxium', producerId: 'draxium', formatId: 'branding', position: 6, start: '2026-10-01', end: '2026-12-31' },
   { id: 'p8', campaignId: 'c-kyvera', producerId: 'kyvera', formatId: 'branding', position: 7, start: '2026-11-01', end: '2026-12-31' },
-  { id: 'p9', campaignId: 'c-orbiqa', producerId: 'orbiqa', formatId: 'branding', position: 8, start: '2026-12-20', end: '2027-01-31' },
+  { id: 'p9', campaignId: 'c-orbiqa', producerId: 'orbiqa', formatId: 'branding', position: 2, start: '2026-12-21', end: '2027-01-31' },
   { id: 'p10', campaignId: 'c-quorvex', producerId: 'quorvex', formatId: 'branding', position: null, start: '2026-12-10', end: '2027-01-31' },
   // Nowe opony i Cena/jakość: tylko producent i model, bez kampanii. Okres = półrocze, za które płaci producent.
   { id: 'n1', producerId: 'synthavia', modelId: 'nebula-core', formatId: 'new', position: 1, start: '2026-07-01', end: '2026-12-31' },

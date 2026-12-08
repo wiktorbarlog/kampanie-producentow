@@ -23,7 +23,7 @@ import {
 } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { phaseOf, placementLabel, producerById } from '@/lib/data'
-import { formatDate, formatShortDate, todayIso } from '@/lib/format'
+import { addDays, formatDate, formatShortDate, todayIso } from '@/lib/format'
 import { downloadXlsx, mediaPlanDocument } from '@/lib/mediaPlanExport'
 import { packageActions } from '@/lib/seed'
 import { addModel, badgeRequiredBy, deleteCampaign, duplicateCampaign, removePlacement, saveCampaign, useStore } from '@/lib/store'
@@ -101,8 +101,9 @@ const blank = (producerId, year) => ({
   planDate: '',
   cost: null,
   costNote: '',
-  start: `${year}-10-01`,
-  end: `${year}-11-30`,
+  // Bieżący rok: od dziś przez 2 miesiące (kampania od razu widoczna na stronie głównej). Inny rok: sezon zimowy.
+  start: year === +todayIso().slice(0, 4) ? todayIso() : `${year}-10-01`,
+  end: year === +todayIso().slice(0, 4) ? addDays(todayIso(), 60) : `${year}-11-30`,
   promotion: { type: 'none' },
   conditions: { minQty: 4, seasons: [], scope: 'all', modelIds: [] },
   actions: [],
