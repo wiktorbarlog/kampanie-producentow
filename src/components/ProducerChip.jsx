@@ -1,7 +1,7 @@
-import { producerById, producerColor } from '@/lib/data'
+import { producerById, producerColor, producerTextColor } from '@/lib/data'
 
-/** Styl tła w kolorze producenta z białym tekstem (kontrast ≥ 4.5:1 dla każdego koloru z palety). */
-export const producerFill = (id) => ({ background: producerColor(id), color: 'white' })
+/** Styl tła w kolorze producenta. Paleta: biały tekst (≥ 4.5:1). Własny HEX: biały albo ciemny, co czytelniejsze. */
+export const producerFill = (id) => ({ background: producerColor(id), color: producerTextColor(id) })
 
 /** Nazwa producenta na pigułce wypełnionej jego kolorem. */
 export function ProducerChip({ id, className = '' }) {

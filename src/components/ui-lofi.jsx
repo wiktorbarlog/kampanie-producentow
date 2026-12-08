@@ -41,8 +41,8 @@ export function PromotionTag({ promotion, inverted = false }) {
   const t = PROMOTION_TYPES[promotion?.type ?? 'none']
   return (
     <span className="relative z-10 inline-flex items-center gap-0.5 whitespace-nowrap">
-      <Badge variant="outline" className={inverted ? 'border-white/70 text-white' : ''}>{t.short}</Badge>
-      <InfoHint label={t.label} className={inverted ? 'text-white/85 hover:text-white' : ''}>
+      <Badge variant="outline" className={inverted ? 'border-current/70 text-current' : ''}>{t.short}</Badge>
+      <InfoHint label={t.label} className={inverted ? 'text-current opacity-85 hover:opacity-100' : ''}>
         <strong className="block font-medium">{t.label}</strong>
         {t.hint}
       </InfoHint>

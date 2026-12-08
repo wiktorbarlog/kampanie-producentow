@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { buildSeed } from '@/lib/seed'
-import { normalizeName, slugify } from '@/lib/text'
+import { normalizeHex, normalizeName, slugify } from '@/lib/text'
 
 // Wspólny stan aplikacji: producenci, modele, kampanie, rezerwacje, budżety i pojemności formatów.
 // Zapis w localStorage (kompendium §12.8 pkt 9): odświeżenie strony nie gubi zmian. „Przywróć dane demo” wraca do seed.
@@ -64,14 +64,15 @@ export function updateBudget(producerId, year, patch) {
 // ---------- Producenci i modele (kompendium §9) ----------
 
 /** Dodaje producenta. Zwraca { producer } albo { error }. Duplikat bez względu na wielkość liter i polskie znaki. */
-export function addProducer({ name, segment = '', parent = '', terms = '' }, year) {
+export function addProducer({ name, segment = '', parent = '', terms = '', color: hex = '' }, year) {
   const clean = name.trim()
   if (clean.length < 2 || clean.length > 60) return { error: 'Nazwa producenta ma od 2 do 60 znaków.' }
   if (state.producers.some((p) => normalizeName(p.name) === normalizeName(clean))) return { error: 'Taki producent już istnieje.' }
   let id = slugify(clean)
   while (state.producers.some((p) => p.id === id)) id += '-2'
+  if (hex && !normalizeHex(hex)) return { error: 'Kolor wpisz jako HEX, np. #1A73E8.', field: 'color' }
   const used = new Set(state.producers.filter((p) => !p.archived).map((p) => p.color))
-  const color = Array.from({ length: 14 }, (_, i) => i + 1).find((n) => !used.has(n)) ?? (state.producers.length % 14) + 1
+  const color = normalizeHex(hex) ?? Array.from({ length: 14 }, (_, i) => i + 1).find((n) => !used.has(n)) ?? (state.producers.length % 14) + 1
   const producer = { id, name: clean, segment, parent: parent || undefined, color, archived: false }
   set({
     producers: [...state.producers, producer],

@@ -44,3 +44,14 @@ export function conditionsSentence({ minQty = 1, seasons = [], brands = [], mode
   const extra = other?.trim() ? ` ${other.trim().replace(/[.]?$/, '.')}` : ''
   return main + extra
 }
+
+// Kolor producenta jako HEX (pole w „Dodaj producenta”).
+const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i
+
+/** „1a73e8”, „#1A73E8”, „#17e” → „#1a73e8”. Niepoprawny zapis → null. */
+export function normalizeHex(value) {
+  const m = String(value ?? '').trim().match(HEX)
+  if (!m) return null
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1]
+  return `#${h.toLowerCase()}`
+}

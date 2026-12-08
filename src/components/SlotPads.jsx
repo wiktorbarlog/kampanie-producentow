@@ -2,7 +2,7 @@ import { AlertTriangleIcon, MinusIcon, PlusIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PromotionTag } from '@/components/ui-lofi'
 import { isDraft } from '@/components/TimelineBar'
-import { campaignById, modelName, producerById, producerColor } from '@/lib/data'
+import { campaignById, modelName, producerById, producerColor, producerTextColor } from '@/lib/data'
 import { formatShortDate } from '@/lib/format'
 
 /** Siatka padów (components.md §3.8, wariant lg): zawija się sama, na telefonie 2 kolumny. */
@@ -40,12 +40,12 @@ export function SlotPad({ position, items, compact = false, canAssign, onOpen })
   const draft = isDraft(c)
   const filled = !conflict && !draft
   const color = producerColor(p.producerId)
-  const muted = filled ? 'text-white/85' : 'text-muted-foreground'
+  const muted = filled ? 'opacity-85' : 'text-muted-foreground'
   const names = items.map((x) => producerById[x.producerId].name)
   return (
     <div
-      className={`${base} ${height} hover:opacity-90 ${conflict ? 'bg-conflict text-conflict-foreground' : draft ? 'border-2 border-dashed bg-background' : 'text-white'}`}
-      style={filled ? { background: color } : draft ? { borderColor: color } : undefined}
+      className={`${base} ${height} hover:opacity-90 ${conflict ? 'bg-conflict text-conflict-foreground' : draft ? 'border-2 border-dashed bg-background' : ''}`}
+      style={filled ? { background: color, color: producerTextColor(p.producerId) } : draft ? { borderColor: color } : undefined}
     >
       {/* Cała karta jest klikalna. Ikona „i” leży nad przyciskiem, bo przycisków nie wolno zagnieżdżać. */}
       <button type="button" onClick={() => onOpen({ position, placement: p })} aria-label={`Pozycja ${position}: ${names.join(', ')}`} className="absolute inset-0 rounded-lg" />

@@ -1,4 +1,4 @@
-import { campaignById, modelName, producerById, producerColor } from '@/lib/data'
+import { campaignById, modelName, producerById, producerColor, producerTextColor } from '@/lib/data'
 import { formatShortDate } from '@/lib/format'
 
 export const isDraft = (c) => c?.status === 'Szkic' || c?.status === 'Do akceptacji'
@@ -22,8 +22,8 @@ export function TimelineBar({ p, row, scale, onOpen }) {
       type="button"
       onClick={() => onOpen(p)}
       title={`${text}${c ? ` · ${c.name}` : ''} · ${formatShortDate(p.start)}–${formatShortDate(p.end)}${draft ? ` · ${c.status}` : ''}`}
-      className={`absolute h-5 truncate rounded-xs px-1.5 text-left text-label font-medium hover:outline-2 hover:outline-foreground ${draft ? 'border-2 border-dashed bg-background text-foreground' : 'text-white'}`}
-      style={{ left: `${left}%`, width: `${right - left}%`, top: 8 + row * 24, ...(draft ? { borderColor: color } : { background: color }) }}
+      className={`absolute h-5 truncate rounded-xs px-1.5 text-left text-label font-medium hover:outline-2 hover:outline-foreground ${draft ? 'border-2 border-dashed bg-background text-foreground' : ''}`}
+      style={{ left: `${left}%`, width: `${right - left}%`, top: 8 + row * 24, ...(draft ? { borderColor: color } : { background: color, color: producerTextColor(p.producerId) }) }}
     >
       {text}
     </button>

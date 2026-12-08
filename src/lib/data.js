@@ -19,10 +19,32 @@ export function activeProducers(producers = getState().producers) {
   return producers.filter((p) => !p.archived).sort((a, b) => a.name.localeCompare(b.name, 'pl'))
 }
 
-/** Kolor producenta jako zmienna CSS. Nieznany producent: szary. */
+// Kolor producenta: numer z palety design systemu (1–14, biały tekst) albo własny HEX z „Dodaj producenta”.
+const luminance = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+const DARK_TEXT = '#1a1a1a'
+
+/** Czytelniejszy tekst na tle HEX (biały albo prawie czarny) i jego kontrast WCAG. */
+export function textOn(hex) {
+  const l = luminance(hex)
+  const onWhite = 1.05 / (l + 0.05)
+  const onDark = (l + 0.05) / (luminance(DARK_TEXT) + 0.05)
+  return onWhite >= onDark ? { color: 'white', contrast: onWhite } : { color: DARK_TEXT, contrast: onDark }
+}
+
+/** Kolor producenta: zmienna CSS z palety albo własny HEX. Nieznany producent: szary. */
 export function producerColor(producerId) {
-  const n = producerById[producerId]?.color
-  return n ? `var(--producer-${n})` : 'var(--muted-foreground)'
+  const c = producerById[producerId]?.color
+  if (typeof c === 'string') return c
+  return c ? `var(--producer-${c})` : 'var(--muted-foreground)'
+}
+
+/** Kolor tekstu na tle producenta: biały dla palety (kontrast ≥ 4.5:1), dla HEX liczony. */
+export function producerTextColor(producerId) {
+  const c = producerById[producerId]?.color
+  return typeof c === 'string' ? textOn(c).color : 'white'
 }
 
 /** Nazwa modelu z pozycji: model z katalogu albo wpisany ręcznie. */

@@ -12,7 +12,7 @@ import { Box } from '@/components/ui-lofi'
 import { INVOICE_STATUSES, SETTLEMENT_METHODS } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { plannedCost, diffClass } from '@/lib/budget'
-import { activeProducers, producerById, producerColor } from '@/lib/data'
+import { activeProducers, producerById } from '@/lib/data'
 import { formatDate, formatMoney } from '@/lib/format'
 import { budgetOf, producerFootprint, removeProducer, restoreSnapshot, updateBudget, useStore } from '@/lib/store'
 import { toast } from 'sonner'
@@ -41,8 +41,8 @@ function YearStrip({ year, list, producerId, onOpen }) {
                 type="button"
                 onClick={() => onOpen(c)}
                 title={`${c.name} · ${formatDate(c.start)}–${formatDate(c.end)}`}
-                className="absolute h-6 truncate rounded px-1.5 text-left text-caption font-medium text-white"
-                style={{ left: `${left}%`, width: `${width}%`, background: producerColor(producerId) }}
+                className="absolute h-6 truncate rounded px-1.5 text-left text-caption font-medium"
+                style={{ left: `${left}%`, width: `${width}%`, ...producerFill(producerId) }}
               >
                 {c.name}
               </button>

@@ -39,7 +39,7 @@ export function MediaPlansView({ openId, year }) {
           <section key={producerId} className="overflow-hidden rounded-xl bg-card">
             <header className="flex flex-wrap items-center gap-2 px-4 py-2.5" style={producerFill(producerId)}>
               <h2 className="mr-auto text-h3">{producerById[producerId]?.name}</h2>
-              <span className="text-sm tabular-nums text-white/85">Łączny koszt: {formatMoney(list.reduce((s, c) => s + (c.status === 'Odrzucony' ? 0 : c.cost ?? 0), 0))}</span>
+              <span className="text-sm tabular-nums opacity-85">Łączny koszt: {formatMoney(list.reduce((s, c) => s + (c.status === 'Odrzucony' ? 0 : c.cost ?? 0), 0))}</span>
             </header>
             <div className="p-4">
             <ul className="grid gap-2">
