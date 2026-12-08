@@ -29,15 +29,12 @@ export function AllSeasonIcon(props) {
 
 export const SEASON_ICONS = { Letnie: SummerIcon, Zimowe: WinterIcon, Całoroczne: AllSeasonIcon }
 
-/** Uproszczona opona w tym samym ujęciu co rysunek (bieżnik z lewej, felga z prawej): czytelna przy 16–28 px. */
+/** Mega uproszczona opona (widok z boku): gruby pierścień i piasta. Czytelna nawet przy 16 px. */
 function SimpleTire({ height, className }) {
   return (
-    <svg viewBox="0 0 18 24" height={height} width={Math.round(height * 0.75)} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className={`flex-none ${className}`}>
-      <path d="M11 1.5H7A6 10.5 0 0 0 7 22.5H11" />
-      <ellipse cx="11" cy="12" rx="6" ry="10.5" />
-      <ellipse cx="11.5" cy="12" rx="3.2" ry="6" />
-      <ellipse cx="11.5" cy="12" rx="0.9" ry="1.6" fill="currentColor" stroke="none" />
-      <path d="M2.5 5h4M1.4 8.5h4M1 12h4M1.4 15.5h4M2.5 19h4" strokeWidth="1.2" />
+    <svg viewBox="0 0 24 24" height={height} width={height} aria-hidden fill="none" stroke="currentColor" className={`flex-none ${className}`}>
+      <circle cx="12" cy="12" r="8.5" strokeWidth="4.5" />
+      <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
     </svg>
   )
 }
