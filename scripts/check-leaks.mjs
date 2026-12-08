@@ -20,7 +20,7 @@ const patterns = readFileSync(listFile, 'utf8')
   .map((l) => ({ raw: l, re: new RegExp(`(^|[^a-z0-9])${escape(normalize(l))}([^a-z0-9]|$)`) }))
 
 const TEXT = new Set(['.js', '.jsx', '.mjs', '.ts', '.tsx', '.css', '.html', '.json', '.md', '.svg', '.txt', '.webmanifest'])
-const targets = ['src', 'public', 'scripts', 'index.html', 'README.md', 'package.json', 'vite.config.js']
+const targets = ['src', 'public', 'scripts', 'tests', 'index.html', 'README.md', 'package.json', 'vite.config.js', 'playwright.config.js']
 
 const files = []
 const walk = (p) => {

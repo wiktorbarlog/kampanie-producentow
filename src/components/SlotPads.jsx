@@ -20,7 +20,11 @@ export function SlotPad({ position, items, compact = false, canAssign, onOpen })
   const height = compact ? 'min-h-20' : 'min-h-24'
   if (items.length === 0) {
     return (
-      <div className={`${base} ${height} justify-between bg-background/60 ring-1 ring-border-subtle ring-inset`}>
+      <div className={`${base} ${height} justify-between bg-background/60 ring-1 ring-border-subtle ring-inset ${canAssign && compact ? 'hover:bg-accent' : ''}`}>
+        {/* Mały pad (macierz TOP 3 na desktopie): cały jest przyciskiem, bo „Przypisz” się nie mieści. */}
+        {canAssign && compact && (
+          <button type="button" onClick={() => onOpen({ position })} aria-label={`Pozycja ${position}: wolna, przypisz`} className="absolute inset-0 rounded-lg" />
+        )}
         <span className="text-label text-muted-foreground">P{position} · Wolne</span>
         {canAssign && !compact && (
           <Button variant="ghost" size="sm" className="-ml-2" aria-label={`Pozycja ${position}: wolna, przypisz`} onClick={() => onOpen({ position })}>
