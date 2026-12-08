@@ -16,6 +16,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, PromotionTag } from '@/components/ui-lofi'
+import { SEASON_ICONS, TireIcon } from '@/components/Icons'
 import {
   ACTION_CATEGORIES, ACTION_FORMAT, ACTIONS, CAMPAIGN_STATUSES, EXTERNAL_TYPES, FORMATS, PACKAGE_NAMES, PACKAGES,
   PRIZE_TYPES, PROMOTION_TYPES, TOP3_SEASONS, formatLabel,
@@ -43,14 +44,15 @@ function Hint({ children }) {
   return <div className="rounded-xl bg-card p-5 text-sm text-muted-foreground">{children}</div>
 }
 
-function Chips({ options, value, onChange, label }) {
+function Chips({ options, value, onChange, label, icons = {} }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
       {options.map((o) => {
         const on = value.includes(o)
         return (
           <button key={o} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o) : [...value, o])}
-            className={`rounded-full px-3 py-1 text-sm ${on ? 'bg-foreground text-background' : 'bg-secondary text-foreground hover:bg-accent'}`}>
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${on ? 'bg-foreground text-background' : 'bg-secondary text-foreground hover:bg-accent'}`}>
+            {icons[o] && (() => { const Icon = icons[o]; return <Icon size={16} /> })()}
             {o}
           </button>
         )
@@ -80,6 +82,20 @@ function AddModel({ producerId, season, onAdded }) {
         <Button type="button" variant="outline" onClick={add}>+ Dodaj model</Button>
       </div>
       {error && <p role="alert" className="text-caption text-phase-warn-foreground">{error}</p>}
+    </div>
+  )
+}
+
+/** Rozmiar w calach z oponą, która rośnie razem z wartością (10″ → mała, 24″ → duża). Ramka stałej wysokości: nic nie skacze. */
+function SizeInput({ id, value, onChange, invalid }) {
+  const inch = Math.min(24, Math.max(10, +value || 0))
+  const height = value ? Math.round(16 + ((inch - 10) / 14) * 32) : 16
+  return (
+    <div className="flex items-center gap-3">
+      <Input id={id} type="number" min="10" max="24" aria-invalid={invalid || undefined} value={value ?? ''} placeholder="np. 17" onChange={(e) => onChange(e.target.value)} />
+      <span className="flex h-12 w-10 flex-none items-center justify-center" title={value ? `${value}″` : undefined}>
+        <TireIcon height={height} className={`transition-[height,width] duration-200 ${value ? 'text-foreground' : 'text-muted-foreground opacity-50'}`} />
+      </span>
     </div>
   )
 }
@@ -318,22 +334,28 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +toda
                   </div>
                 )}
                 <Field label="Sezony (puste = bez ograniczenia)">
-                  <Chips label="Sezony" options={TOP3_SEASONS} value={d.conditions.seasons ?? []} onChange={(v) => setCond({ seasons: v })} />
+                  <Chips label="Sezony" icons={SEASON_ICONS} options={TOP3_SEASONS} value={d.conditions.seasons ?? []} onChange={(v) => setCond({ seasons: v })} />
                 </Field>
                 <Field label="Minimalna liczba sztuk">
-                  <div className="flex items-center gap-1.5">
-                    {[1, 2, 4].map((n) => (
-                      <button key={n} type="button" aria-pressed={+d.conditions.minQty === n} onClick={() => setCond({ minQty: n })}
-                        className={`h-8 min-w-10 rounded-full px-3 text-sm ${+d.conditions.minQty === n ? 'bg-foreground text-background' : 'bg-secondary hover:bg-accent'}`}>
-                        {n}
-                      </button>
-                    ))}
-                    <Input type="number" min="1" aria-label="Inna liczba sztuk" className="h-8 w-20" value={d.conditions.minQty ?? 1} onChange={(e) => setCond({ minQty: Math.max(1, +e.target.value || 1) })} />
+                  <div className="flex flex-wrap items-stretch gap-1.5">
+                    {[1, 2, 4].map((n) => {
+                      const on = +d.conditions.minQty === n
+                      return (
+                        <button key={n} type="button" aria-pressed={on} aria-label={`${n} szt.`} onClick={() => setCond({ minQty: n })}
+                          className={`flex min-w-14 flex-col items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm ${on ? 'bg-foreground text-background' : 'bg-secondary hover:bg-accent'}`}>
+                          <span>{n}</span>
+                          <span className="flex gap-0.5">{Array.from({ length: n }, (_, i) => <TireIcon key={i} height={20} />)}</span>
+                        </button>
+                      )
+                    })}
+                    <Input type="number" min="1" aria-label="Inna liczba sztuk" className="h-auto w-20 self-stretch" value={d.conditions.minQty ?? 1} onChange={(e) => setCond({ minQty: Math.max(1, +e.target.value || 1) })} />
                   </div>
                 </Field>
-                <Field label="Rozmiar od (cale)"><Input type="number" min="10" max="24" value={d.conditions.minSize ?? ''} onChange={(e) => setCond({ minSize: e.target.value })} /></Field>
+                <Field label="Rozmiar od (cale)">
+                  <SizeInput value={d.conditions.minSize} onChange={(v) => setCond({ minSize: v })} />
+                </Field>
                 <Field label="Rozmiar do (cale)">
-                  <Input id="mp-maxSize" type="number" min="10" max="24" value={d.conditions.maxSize ?? ''} onChange={(e) => setCond({ maxSize: e.target.value })} />
+                  <SizeInput id="mp-maxSize" invalid={!!errors.maxSize} value={d.conditions.maxSize} onChange={(v) => setCond({ maxSize: v })} />
                   <FieldError>{errors.maxSize}</FieldError>
                 </Field>
                 <div className="sm:col-span-2">
