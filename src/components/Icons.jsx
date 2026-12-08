@@ -27,18 +27,3 @@ export function AllSeasonIcon(props) {
 }
 
 export const SEASON_ICONS = { Letnie: SummerIcon, Zimowe: WinterIcon, Całoroczne: AllSeasonIcon }
-
-/** Mega uproszczona opona (widok z boku): gruby pierścień i piasta. Czytelna nawet przy 16 px. */
-function SimpleTire({ height, className }) {
-  return (
-    <svg viewBox="0 0 24 24" height={height} width={height} aria-hidden fill="none" stroke="currentColor" className={`flex-none ${className}`}>
-      <circle cx="12" cy="12" r="8.5" strokeWidth="4.5" />
-      <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
-/** Opona: zawsze ta sama uproszczona ikona, w każdym rozmiarze. Kolor z tekstu (currentColor). */
-export function TireIcon({ height = 20, className = '' }) {
-  return <SimpleTire height={height} className={className} />
-}
