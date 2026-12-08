@@ -21,3 +21,12 @@
     cursor: pointer;
   }
 }
+
+/* Wydruk media planu (Pobierz → PDF): drukujemy tylko dokument, zawsze w jasnych kolorach. */
+#print-root { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body > *:not(#print-root) { display: none !important; }
+  #print-root { display: block; color: #1a1a1a; background: #fff; }
+  html, body { background: #fff !important; }
+}

@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react'
-import { XIcon } from 'lucide-react'
+import { DownloadIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { CreatableCombobox } from '@/components/CreatableCombobox'
 import { DatePicker } from '@/components/DatePicker'
 import { Drawer } from '@/components/Drawer'
+import { MediaPlanPrint } from '@/components/MediaPlanPrint'
 import { PhasePill, StatusPill } from '@/components/Pills'
 import { ProducerPicker } from '@/components/ProducerPicker'
 import { ReservationDialog, undoToast } from '@/components/ReservationDialog'
 import { SelectField } from '@/components/SelectField'
 import { UsageMeter } from '@/components/UsageMeter'
 import { Button } from '@/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, PromotionTag } from '@/components/ui-lofi'
@@ -21,6 +23,7 @@ import {
 import { useAuth } from '@/lib/auth'
 import { phaseOf, placementLabel, producerById } from '@/lib/data'
 import { formatDate, formatShortDate } from '@/lib/format'
+import { downloadXlsx, mediaPlanDocument } from '@/lib/mediaPlanExport'
 import { packageActions } from '@/lib/seed'
 import { badgeRequiredBy, deleteCampaign, duplicateCampaign, removePlacement, saveCampaign, useStore } from '@/lib/store'
 import { conditionsSentence } from '@/lib/text'
@@ -121,6 +124,16 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = 2026,
     models: d.conditions.scope === 'models' ? producerModels.filter((m) => d.conditions.modelIds?.includes(m.id)).map((m) => m.name) : [],
   })
 
+  // Pobieranie: z bieżącego stanu formularza, także przed zapisem.
+  const doc = mediaPlanDocument({ d, reservations, sentence, models: producerModels })
+  const downloadExcel = () => downloadXlsx(doc).then(() => toast('Pobrano plik Excel'), () => toast('Nie udało się utworzyć pliku Excel'))
+  const downloadPdf = () => {
+    const title = document.title
+    document.title = doc.fileName
+    window.addEventListener('afterprint', () => { document.title = title }, { once: true })
+    window.print()
+  }
+
   const save = () => {
     const e = validate(d)
     setErrors(e)
@@ -168,6 +181,13 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = 2026,
             <span className="mr-auto basis-full text-caption text-muted-foreground sm:basis-auto">
               {campaign?.updatedAt ? `Ostatnia zmiana: ${formatDate(campaign.updatedAt.slice(0, 10))}, ${campaign.updatedBy}` : campaign ? 'Dane demonstracyjne' : 'Nowy media plan'}
             </span>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="outline" />}><DownloadIcon />Pobierz</DropdownMenuTrigger>
+              <DropdownMenuContent align="end" side="top" className="w-48">
+                <DropdownMenuItem onClick={downloadExcel}>Excel (.xlsx)</DropdownMenuItem>
+                <DropdownMenuItem onClick={downloadPdf}>PDF</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             {canEdit && saved && <Button variant="outline" onClick={duplicate}>Duplikuj do {d.year + 1}</Button>}
             {canEdit && saved && <Button variant="destructive" onClick={() => setConfirmDelete(true)}>Usuń</Button>}
             {canEdit && <Button onClick={save}>Zapisz</Button>}
@@ -390,6 +410,7 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = 2026,
           </fieldset>
         </form>
       </Drawer>
+      <MediaPlanPrint doc={doc} />
       {reservation && <ReservationDialog initial={reservation.initial} lock={{ campaign: true }} onClose={() => setReservation(null)} />}
       {confirmDelete && (
         <ConfirmDialog

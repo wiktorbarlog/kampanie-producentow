@@ -21,7 +21,7 @@ W wersji kursowej logowanie działa w przeglądarce i tylko symuluje role na fik
 ## Co działa
 - Kalendarz formatów: tory pozycji w półroczach H1/H2, obłożenie na dziś, lista kolizji.
 - Strona główna na wybrany dzień: pady Brandingu (8), TOP 3 (3 klasy × 3 sezony), Nowe i Cena/jakość z „+” i „−”, przypisywanie pozycji z ostrzeżeniem o kolizji.
-- Media plany: edytor z typem kampanii, warunkami promocji (zdanie na żywo), działaniami i pakietami, rezerwacją formatów; oznaczenie tworzy się automatycznie.
+- Media plany: edytor z typem kampanii, warunkami promocji (zdanie na żywo), działaniami i pakietami, rezerwacją formatów; oznaczenie tworzy się automatycznie. „Pobierz” zapisuje media plan jako Excel (.xlsx) albo PDF.
 - Budżety (karta producenta z modelami) i Rozliczenia (umowy, faktury, wyniki).
 - Dane zapisują się w przeglądarce (`localStorage`) i zostają po odświeżeniu. W stopce: „Przywróć dane demo”.
 - Motyw jasny i ciemny (menu konta).
