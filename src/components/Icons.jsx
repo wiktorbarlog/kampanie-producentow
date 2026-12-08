@@ -1,5 +1,4 @@
 import { useId } from 'react'
-import tireUrl from '@/assets/tire.svg'
 
 // Ikony sezonów (Material Symbols „sunny” i „snowflake”, 24 px). Kolor z tekstu (currentColor).
 const SUN = 'M11,5V1h2V5H11Zm6.65,2.75L16.28,6.38l2.8-2.88l1.4,1.43L17.65,7.75ZM19,13V11h4v2H19ZM11,23V19h2v4H11ZM6.35,7.7L3.5,4.93l1.43-1.4L7.75,6.35L6.35,7.7Zm12.7,12.8l-2.77-2.88l1.35-1.35l2.85,2.75L19.05,20.5ZM1,13V11H5v2H1Zm3.93,7.5l-1.4-1.43l2.8-2.8l0.73,0.68l0.72,0.7L4.93,20.5Zm2.82-4.25Q6,14.5 6,12T7.75,7.75T12,6t4.25,1.75T18,12t-1.75,4.25T12,18T7.75,16.25Zm7.08-1.43Q16,13.65 16,12T14.83,9.17T12,8T9.18,9.17T8,12t1.18,2.82T12,16t2.83-1.18ZM12,12Z'
@@ -39,12 +38,7 @@ function SimpleTire({ height, className }) {
   )
 }
 
-/**
- * Opona. Do 28 px uproszczona ikona, większa: rysunek techniczny od właściciela jako maska.
- * Obie w kolorze tekstu (currentColor), więc działają w jasnym i ciemnym motywie oraz na zaznaczonym przycisku.
- */
+/** Opona: zawsze ta sama uproszczona ikona, w każdym rozmiarze. Kolor z tekstu (currentColor). */
 export function TireIcon({ height = 20, className = '' }) {
-  if (height <= 28) return <SimpleTire height={height} className={className} />
-  const mask = { maskImage: `url(${tireUrl})`, WebkitMaskImage: `url(${tireUrl})`, maskSize: 'contain', WebkitMaskSize: 'contain', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskPosition: 'center', WebkitMaskPosition: 'center' }
-  return <span aria-hidden className={`inline-block flex-none bg-current ${className}`} style={{ height, width: Math.round(height * 0.74), ...mask }} />
+  return <SimpleTire height={height} className={className} />
 }
