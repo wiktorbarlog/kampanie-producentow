@@ -9,12 +9,12 @@ import { SettledToggle } from '@/components/SettledToggle'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Box } from '@/components/ui-lofi'
-import { INVOICE_STATUSES, SETTLEMENT_METHODS, TOP3_SEASONS } from '@/config/variant'
+import { INVOICE_STATUSES, SETTLEMENT_METHODS } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { plannedCost, diffClass } from '@/lib/budget'
 import { activeProducers, producerById, producerColor } from '@/lib/data'
 import { formatDate, formatMoney } from '@/lib/format'
-import { addModel, budgetOf, removeProducer, updateBudget, useStore } from '@/lib/store'
+import { budgetOf, producerFootprint, removeProducer, restoreSnapshot, updateBudget, useStore } from '@/lib/store'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 
@@ -49,7 +49,6 @@ function YearStrip({ year, list, producerId, onOpen }) {
             </div>
           )
         })}
-        {list.length === 0 && <p className="px-2 text-sm text-muted-foreground">Brak kampanii w {year}.</p>}
       </div>
     </div>
   )
@@ -58,10 +57,8 @@ function YearStrip({ year, list, producerId, onOpen }) {
 /** Budżety: karta jednego producenta (umowa, media plany, rozliczenie, ustalenia). */
 export function BudgetsView({ year, producerId }) {
   const { canEdit } = useAuth()
-  const { budgets, producers, campaigns, models } = useStore()
+  const { budgets, producers, campaigns } = useStore()
   const [editing, setEditing] = useState(null)
-  const [newModel, setNewModel] = useState({ name: '', season: 'Zimowe' })
-  const [modelError, setModelError] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const sorted = activeProducers(producers)
   const p = producerById[producerId] ?? sorted[0]
@@ -76,7 +73,7 @@ export function BudgetsView({ year, producerId }) {
   const parent = p.parent && producerById[p.parent]
   const groupPlanned = children.reduce((s, x) => s + plannedCost(x.id, year), 0)
   const diff = contract - planned - groupPlanned
-  const ownModels = models.filter((m) => m.producerId === p.id)
+  const footprint = confirmDelete ? producerFootprint(p.id) : null
 
   return (
     <>
@@ -108,22 +105,11 @@ export function BudgetsView({ year, producerId }) {
         </div>
         {canEdit && (
           <div className="flex flex-wrap gap-2">
-            {list.length || campaigns.some((c) => c.producerId === p.id) ? (
-              <Button variant="outline" onClick={() => toast(removeProducer(p.id) && p.archived ? 'Przywrócono producenta' : 'Zarchiwizowano producenta')}>
-                {p.archived ? 'Przywróć z archiwum' : 'Archiwizuj'}
-              </Button>
-            ) : (
-              <Button variant="outline" onClick={() => setConfirmDelete(true)}>Usuń producenta</Button>
-            )}
-            {!p.archived && <Button onClick={() => setEditing('new')}>+ Media plan</Button>}
+            <Button variant="outline" onClick={() => setConfirmDelete(true)}>Usuń producenta</Button>
+            <Button onClick={() => setEditing('new')}>+ Media plan</Button>
           </div>
         )}
       </div>
-      {p.archived && (
-        <p role="status" className="mb-6 rounded-lg bg-invoice-pending px-[15px] py-3 text-sm text-invoice-pending-foreground">
-          Producent jest w archiwum: nie ma go na listach wyboru, ale jego kampanie zostają w historii.
-        </p>
-      )}
 
       <StatStrip
         items={[
@@ -138,7 +124,7 @@ export function BudgetsView({ year, producerId }) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="grid gap-6">
           <Box title={`Media plany ${year}`}>
-            <YearStrip year={year} list={list} producerId={p.id} onOpen={setEditing} />
+            {list.length > 0 ? <YearStrip year={year} list={list} producerId={p.id} onOpen={setEditing} /> : <p className="text-sm text-muted-foreground">Brak kampanii w {year}.</p>}
             <ul className="divide-y divide-border">
               {list.map((c) => (
                 <li key={c.id}>
@@ -155,34 +141,6 @@ export function BudgetsView({ year, producerId }) {
                 </li>
               ))}
             </ul>
-          </Box>
-          <Box title="Modele opon" aside={<span className="text-sm text-muted-foreground">{ownModels.length}</span>}>
-            {ownModels.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Brak modeli. Dodaj pierwszy poniżej.</p>
-            ) : (
-              <ul className="flex flex-wrap gap-2 text-sm">
-                {ownModels.map((m) => <li key={m.id} className="rounded-full bg-background px-3 py-1">{m.name} <span className="text-muted-foreground">· {m.season}</span></li>)}
-              </ul>
-            )}
-            {canEdit && (
-              <form
-                className="mt-[15px] flex flex-wrap items-start gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  if (ownModels.some((m) => m.name.toLowerCase() === newModel.name.trim().toLowerCase())) return setModelError('Ten producent ma już taki model.')
-                  const res = addModel(p.id, newModel.name, newModel.season)
-                  if (res.error) return setModelError(res.error)
-                  setNewModel({ name: '', season: newModel.season })
-                  setModelError('')
-                  toast('Dodano model')
-                }}
-              >
-                <Input aria-label="Nazwa modelu" placeholder="np. Ondrix Aero 2" className="min-w-0 flex-1 basis-40" value={newModel.name} onChange={(e) => { setNewModel({ ...newModel, name: e.target.value }); setModelError('') }} />
-                <SelectField aria-label="Sezon modelu" className="w-36" value={newModel.season} options={TOP3_SEASONS} onChange={(v) => setNewModel({ ...newModel, season: v })} />
-                <Button type="submit" variant="outline">+ Dodaj model</Button>
-                {modelError && <p role="alert" className="basis-full text-caption text-phase-warn-foreground">{modelError}</p>}
-              </form>
-            )}
           </Box>
         </div>
 
@@ -224,13 +182,13 @@ export function BudgetsView({ year, producerId }) {
           confirmLabel="Usuń"
           onCancel={() => setConfirmDelete(false)}
           onConfirm={() => {
-            removeProducer(p.id)
+            const snapshot = removeProducer(p.id)
             setConfirmDelete(false)
-            toast('Usunięto producenta')
+            toast(`Usunięto producenta ${p.name}`, { duration: 5000, action: { label: 'Cofnij', onClick: () => restoreSnapshot(snapshot) } })
             window.location.hash = 'budzety'
           }}
         >
-          Usunąć „{p.name}” na stałe? Producent nie ma kampanii, więc zniknie razem z modelami.
+          Usunąć „{p.name}”? {footprint.campaigns ? `Razem z nim znikną kampanie (${footprint.campaigns}) i rezerwacje (${footprint.placements}).` : 'Producent nie ma kampanii.'} Przez 5 sekund można to cofnąć.
         </ConfirmDialog>
       )}
     </>

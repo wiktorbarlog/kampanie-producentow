@@ -80,15 +80,34 @@ export function addProducer({ name, segment = '', parent = '', terms = '' }, yea
   return { producer }
 }
 
-/** Producent z kampaniami jest archiwizowany (albo przywracany), bez kampanii usuwany. */
+/**
+ * Usuwa producenta razem z jego modelami, budżetami, kampaniami i rezerwacjami.
+ * W kampaniach współfinansowanych znika tylko z listy współproducentów. Zwraca migawkę do „Cofnij”.
+ */
 export function removeProducer(id) {
-  const hasCampaigns = state.campaigns.some((c) => c.producerId === id || c.coProducerIds?.includes(id))
-  if (hasCampaigns) {
-    set({ producers: state.producers.map((p) => (p.id === id ? { ...p, archived: !p.archived } : p)) })
-    return 'archived'
-  }
-  set({ producers: state.producers.filter((p) => p.id !== id), models: state.models.filter((m) => m.producerId !== id) })
-  return 'deleted'
+  const snapshot = { producers: state.producers, models: state.models, budgets: state.budgets, campaigns: state.campaigns, placements: state.placements }
+  const gone = new Set(state.campaigns.filter((c) => c.producerId === id).map((c) => c.id))
+  set({
+    producers: state.producers.filter((p) => p.id !== id).map((p) => (p.parent === id ? { ...p, parent: undefined } : p)),
+    models: state.models.filter((m) => m.producerId !== id),
+    budgets: state.budgets.filter((b) => b.producerId !== id),
+    campaigns: state.campaigns
+      .filter((c) => !gone.has(c.id))
+      .map((c) => (c.coProducerIds?.includes(id) ? { ...c, coProducerIds: c.coProducerIds.filter((x) => x !== id) } : c)),
+    placements: state.placements.filter((p) => !gone.has(p.campaignId) && p.producerId !== id),
+  })
+  return snapshot
+}
+
+/** Ile kampanii i rezerwacji zniknie razem z producentem (do okna potwierdzenia). */
+export function producerFootprint(id) {
+  const gone = new Set(state.campaigns.filter((c) => c.producerId === id).map((c) => c.id))
+  return { campaigns: gone.size, placements: state.placements.filter((p) => gone.has(p.campaignId) || p.producerId === id).length }
+}
+
+/** Przywraca stan sprzed usunięcia producenta (toast „Cofnij”). */
+export function restoreSnapshot(snapshot) {
+  set(snapshot)
 }
 
 /** Dodaje model (nazwa unikalna w obrębie producenta). Zwraca { model } albo { error }. */

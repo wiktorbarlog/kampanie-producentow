@@ -43,7 +43,6 @@ export function HomepageView() {
     else if (simple) setSlot({ formatId, position, placement, start: `${date.slice(0, 4)}-${half.from}`, end: `${date.slice(0, 4)}-${half.to}` })
     else setReservation({ initial: { formatId, position, ...ranking }, lock: { format: true, position: true } })
   }
-  const seasonStart = `${date.slice(0, 4)}-${half.season.from}`
 
   const at = (formatId, position, extra = {}) =>
     active.filter((p) => p.formatId === formatId && p.position === position && Object.entries(extra).every(([k, v]) => p[k] === v))
@@ -81,7 +80,6 @@ export function HomepageView() {
           <DatePicker aria-label="Dzień" className="w-auto" value={date} onChange={setDate} />
           <Button variant="outline" aria-label="Następny dzień" onClick={() => setDate(addDays(date, 1))}>→</Button>
           <Button variant="ghost" onClick={() => setDate(todayIso())}>Dziś</Button>
-          <Button variant="ghost" onClick={() => setDate(seasonStart)}>Początek sezonu</Button>
         </div>
       </PageTitle>
       <p className="-mt-4 mb-6 text-sm text-muted-foreground">Stan strony głównej na {formatDate(date)}.</p>
