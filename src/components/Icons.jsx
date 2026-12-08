@@ -29,11 +29,25 @@ export function AllSeasonIcon(props) {
 
 export const SEASON_ICONS = { Letnie: SummerIcon, Zimowe: WinterIcon, Całoroczne: AllSeasonIcon }
 
+/** Uproszczona opona w tym samym ujęciu co rysunek (bieżnik z lewej, felga z prawej): czytelna przy 16–28 px. */
+function SimpleTire({ height, className }) {
+  return (
+    <svg viewBox="0 0 18 24" height={height} width={Math.round(height * 0.75)} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className={`flex-none ${className}`}>
+      <path d="M11 1.5H7A6 10.5 0 0 0 7 22.5H11" />
+      <ellipse cx="11" cy="12" rx="6" ry="10.5" />
+      <ellipse cx="11.5" cy="12" rx="3.2" ry="6" />
+      <ellipse cx="11.5" cy="12" rx="0.9" ry="1.6" fill="currentColor" stroke="none" />
+      <path d="M2.5 5h4M1.4 8.5h4M1 12h4M1.4 15.5h4M2.5 19h4" strokeWidth="1.2" />
+    </svg>
+  )
+}
+
 /**
- * Rysunek techniczny opony jako maska: kolor z tekstu (currentColor), więc działa w jasnym i ciemnym motywie
- * oraz na zaznaczonym przycisku. height w px, szerokość z proporcji rysunku (850 × 1150).
+ * Opona. Do 28 px uproszczona ikona, większa: rysunek techniczny od właściciela jako maska.
+ * Obie w kolorze tekstu (currentColor), więc działają w jasnym i ciemnym motywie oraz na zaznaczonym przycisku.
  */
 export function TireIcon({ height = 20, className = '' }) {
+  if (height <= 28) return <SimpleTire height={height} className={className} />
   const mask = { maskImage: `url(${tireUrl})`, WebkitMaskImage: `url(${tireUrl})`, maskSize: 'contain', WebkitMaskSize: 'contain', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskPosition: 'center', WebkitMaskPosition: 'center' }
   return <span aria-hidden className={`inline-block flex-none bg-current ${className}`} style={{ height, width: Math.round(height * 0.74), ...mask }} />
 }
