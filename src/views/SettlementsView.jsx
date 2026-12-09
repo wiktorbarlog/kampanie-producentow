@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { PencilIcon } from 'lucide-react'
+import { toast } from 'sonner'
+import { InvoicePill } from '@/components/Pills'
 import { AddProducerDrawer } from '@/components/AddProducerDrawer'
 import { ProducerChip } from '@/components/ProducerChip'
 import { StatStrip } from '@/components/StatStrip'
@@ -21,15 +24,33 @@ import { budgetOf, updateBudget, useStore } from '@/lib/store'
 // Pole w komórce (components.md §2.2): przezroczyste, tło field dopiero po najechaniu. Tekst w linii z nagłówkiem kolumny.
 const cellInput = 'h-8 bg-transparent pr-2 pl-2 hover:bg-field focus-visible:bg-field-on-card disabled:hover:bg-transparent'
 
-/** Rozliczenia: umowy wszystkich producentów, sposób rozliczenia, faktury i wyniki. Edycja w wierszu. */
+/**
+ * Rozliczenia: umowy wszystkich producentów, sposób rozliczenia, faktury i wyniki.
+ * Domyślnie tylko do odczytu; „Edytuj” włącza pola w całej tabeli, „Zapisz” zapisuje wszystkie zmiany naraz (D-30).
+ */
 export function SettlementsView({ year }) {
   const { canEdit } = useAuth()
   const { budgets, producers, campaigns } = useStore()
   const [adding, setAdding] = useState(false)
   const [openTerms, setOpenTerms] = useState(null)
+  const [draft, setDraft] = useState(null) // null = podgląd; obiekt { producerId: budżet } = edycja
+  const editing = draft !== null
+  const startEdit = () => setDraft(Object.fromEntries(activeProducers(producers).map((p) => [p.id, { ...budgetOf(budgets, p.id, year) }])))
+  const cancel = () => { setDraft(null); setOpenTerms(null) }
+  const save = () => {
+    const keys = ['h1', 'h2', 'method', 'invoiceStatus', 'invoice', 'resultsSettled', 'terms']
+    let changed = 0
+    Object.entries(draft).forEach(([id, b]) => {
+      const before = budgetOf(budgets, id, year)
+      const patch = Object.fromEntries(keys.filter((k) => b[k] !== before[k]).map((k) => [k, b[k]]))
+      if (Object.keys(patch).length) { updateBudget(id, year, patch); changed++ }
+    })
+    toast(changed ? `Zapisano zmiany (${changed} ${changed === 1 ? 'producent' : 'producentów'})` : 'Bez zmian')
+    cancel()
+  }
   const rows = activeProducers(producers)
     .map((p) => {
-      const b = budgetOf(budgets, p.id, year)
+      const b = draft?.[p.id] ?? budgetOf(budgets, p.id, year)
       const contract = (+b.h1 || 0) + (+b.h2 || 0)
       const planned = plannedCost(p.id, year, campaigns)
       return { p, b, contract, planned, diff: contract - planned }
@@ -41,7 +62,23 @@ export function SettlementsView({ year }) {
 
   return (
     <>
-      <PageTitle title={`Rozliczenia ${year}`}>{canEdit && <Button variant="outline" onClick={() => setAdding(true)}>+ Producent</Button>}</PageTitle>
+      <PageTitle title={`Rozliczenia ${year}`}>
+        {canEdit && (
+          <div className="flex flex-wrap gap-2">
+            {editing ? (
+              <>
+                <Button variant="ghost" onClick={cancel}>Anuluj</Button>
+                <Button onClick={save}>Zapisz</Button>
+              </>
+            ) : (
+              <>
+                <Button variant="outline" onClick={() => setAdding(true)}>+ Producent</Button>
+                <Button onClick={startEdit}><PencilIcon />Edytuj</Button>
+              </>
+            )}
+          </div>
+        )}
+      </PageTitle>
       <p className="-mt-4 mb-6 max-w-3xl text-sm text-muted-foreground">
         Umowy z producentami, sposób rozliczenia i faktury. „W media planach” sumuje koszty kampanii {year} bez odrzuconych.
       </p>
@@ -54,6 +91,11 @@ export function SettlementsView({ year }) {
           { label: 'Bez faktury', value: formatMoney(noInvoice.reduce((s, r) => s + r.contract, 0)), note: 'status „brak” lub „do wystawienia”' },
         ]}
       />
+      {editing && (
+        <p role="status" className="mb-3 rounded-lg bg-invoice-pending px-[15px] py-2.5 text-sm text-invoice-pending-foreground">
+          Tryb edycji: zmiany zapiszą się dopiero po kliknięciu „Zapisz”.
+        </p>
+      )}
       <div className="rounded-lg border border-border">
         <Table className="min-w-280 table-fixed">
           {/* Stałe szerokości: tabela mieści się w 1440 px, a warunki dostają resztę miejsca. */}
@@ -83,14 +125,14 @@ export function SettlementsView({ year }) {
               <TableHead>
                 <span className="inline-flex items-center gap-1">
                   Wyniki
-                  <InfoHint label="Wyniki">Czy wyniki kampanii (sprzedaż, wykorzystanie kodów, sell-out) zostały rozliczone z producentem. Kliknij, żeby zmienić.</InfoHint>
+                  <InfoHint label="Wyniki">Czy wyniki kampanii (sprzedaż, wykorzystanie kodów, sell-out) zostały rozliczone z producentem. W trybie edycji kliknij, żeby zmienić.</InfoHint>
                 </span>
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map(({ p, b, contract, planned, diff }) => {
-              const set = (patch) => updateBudget(p.id, year, patch)
+              const set = (patch) => setDraft((x) => ({ ...x, [p.id]: { ...x[p.id], ...patch } }))
               return (
                 <TableRow key={p.id} className="align-top">
                   <TableCell className="whitespace-nowrap px-3 py-3">
@@ -98,29 +140,55 @@ export function SettlementsView({ year }) {
                     <span className="mt-1 block pl-2.5 text-caption text-muted-foreground">{p.segment}{p.parent && ` · grupa ${producerById[p.parent]?.name ?? ''}`}</span>
                   </TableCell>
                   <TableCell className="whitespace-normal px-3 py-3">
-                    {openTerms === p.id ? (
-                      <Textarea autoFocus aria-label={`Ustalone warunki: ${p.name}`} disabled={!canEdit} className="h-24 w-full" value={b.terms} onChange={(e) => set({ terms: e.target.value })} onBlur={() => setOpenTerms(null)} />
+                    {editing && openTerms === p.id ? (
+                      <Textarea autoFocus aria-label={`Ustalone warunki: ${p.name}`} className="h-24 w-full" value={b.terms} onChange={(e) => set({ terms: e.target.value })} onBlur={() => setOpenTerms(null)} />
+                    ) : !editing && openTerms === p.id ? (
+                      <button type="button" onClick={() => setOpenTerms(null)} className="whitespace-pre-wrap text-left text-foreground/80">{b.terms}</button>
                     ) : (
-                      <button type="button" onClick={() => setOpenTerms(p.id)} title="Kliknij, aby rozwinąć" className="line-clamp-3 text-left text-foreground/80 hover:text-foreground">
+                      <button type="button" onClick={() => setOpenTerms(p.id)} title={editing ? 'Kliknij, aby edytować' : 'Kliknij, aby rozwinąć'} className="line-clamp-3 text-left text-foreground/80 hover:text-foreground">
                         {b.terms || <span className="text-muted-foreground/70">— brak ustaleń —</span>}
                       </button>
                     )}
                   </TableCell>
-                  <TableCell className="px-1 py-2"><Input type="number" step="1000" aria-label={`H1: ${p.name}`} disabled={!canEdit} className={`${cellInput} text-right tabular-nums`} value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} /></TableCell>
-                  <TableCell className="px-1 py-2"><Input type="number" step="1000" aria-label={`H2: ${p.name}`} disabled={!canEdit} className={`${cellInput} text-right tabular-nums`} value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} /></TableCell>
+                  {editing ? (
+                    <>
+                      <TableCell className="px-1 py-2"><Input type="number" step="1000" aria-label={`H1: ${p.name}`} className={`${cellInput} text-right tabular-nums`} value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} /></TableCell>
+                      <TableCell className="px-1 py-2"><Input type="number" step="1000" aria-label={`H2: ${p.name}`} className={`${cellInput} text-right tabular-nums`} value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} /></TableCell>
+                    </>
+                  ) : (
+                    <>
+                      <TableCell className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{formatMoney(+b.h1 || 0)}</TableCell>
+                      <TableCell className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{formatMoney(+b.h2 || 0)}</TableCell>
+                    </>
+                  )}
                   <TableCell className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{formatMoney(contract)}</TableCell>
                   <TableCell className="whitespace-nowrap px-3 py-3 text-right tabular-nums"><a href={`#budzety/${p.id}`} className="underline decoration-muted-foreground">{formatMoney(planned)}</a></TableCell>
                   <TableCell className={`whitespace-nowrap px-3 py-3 text-right tabular-nums ${diffClass(diff)}`}>{contract || planned ? formatMoney(diff) : '—'}</TableCell>
-                  <TableCell className="px-1 py-2">
-                    <SelectField aria-label={`Sposób rozliczenia: ${p.name}`} disabled={!canEdit} className={`w-full ${cellInput}`} placeholder="—" value={b.method} onChange={(v) => set({ method: v })} options={SETTLEMENT_METHODS} />
-                  </TableCell>
-                  <TableCell className="px-1 py-2">
-                    <SelectField aria-label={`Status faktury: ${p.name}`} disabled={!canEdit} className={`w-full ${cellInput}`} value={b.invoiceStatus} onChange={(v) => set({ invoiceStatus: v })} options={INVOICE_STATUSES} />
-                    <Input aria-label={`Numer faktury: ${p.name}`} disabled={!canEdit} placeholder="nr faktury / korekty" className={`${cellInput} text-caption`} value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
-                  </TableCell>
-                  <TableCell className="px-3 py-3">
-                    <SettledToggle label={`Wyniki ${p.name}`} disabled={!canEdit} checked={b.resultsSettled} onChange={(v) => set({ resultsSettled: v })} />
-                  </TableCell>
+                  {editing ? (
+                    <>
+                      <TableCell className="px-1 py-2">
+                        <SelectField aria-label={`Sposób rozliczenia: ${p.name}`} className={`w-full ${cellInput}`} placeholder="—" value={b.method} onChange={(v) => set({ method: v })} options={SETTLEMENT_METHODS} />
+                      </TableCell>
+                      <TableCell className="px-1 py-2">
+                        <SelectField aria-label={`Status faktury: ${p.name}`} className={`w-full ${cellInput}`} value={b.invoiceStatus} onChange={(v) => set({ invoiceStatus: v })} options={INVOICE_STATUSES} />
+                        <Input aria-label={`Numer faktury: ${p.name}`} placeholder="nr faktury / korekty" className={`${cellInput} text-caption`} value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
+                      </TableCell>
+                      <TableCell className="px-3 py-3">
+                        <SettledToggle label={`Wyniki ${p.name}`} checked={b.resultsSettled} onChange={(v) => set({ resultsSettled: v })} />
+                      </TableCell>
+                    </>
+                  ) : (
+                    <>
+                      <TableCell className="px-3 py-3">{b.method || <span className="text-muted-foreground">—</span>}</TableCell>
+                      <TableCell className="px-3 py-3">
+                        <InvoicePill status={b.invoiceStatus} />
+                        <span className="mt-1 block truncate text-caption text-muted-foreground">{b.invoice || 'bez numeru'}</span>
+                      </TableCell>
+                      <TableCell className="px-3 py-3">
+                        <SettledToggle label={`Wyniki ${p.name}`} disabled checked={b.resultsSettled} onChange={() => {}} />
+                      </TableCell>
+                    </>
+                  )}
                 </TableRow>
               )
             })}

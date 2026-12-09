@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PencilIcon } from 'lucide-react'
 import { MediaPlanEditor } from '@/components/MediaPlanEditor'
 import { ProducerChip, producerFill } from '@/components/ProducerChip'
 import { InvoicePill, StatusPill } from '@/components/Pills'
@@ -51,6 +52,73 @@ function YearStrip({ year, list, producerId, onOpen }) {
         })}
       </div>
     </div>
+  )
+}
+
+const EditButton = ({ onClick }) => (
+  <Button variant="outline" size="sm" onClick={onClick}><PencilIcon />Edytuj</Button>
+)
+const EditFooter = ({ onCancel, onSave }) => (
+  <div className="mt-4 flex justify-end gap-2">
+    <Button variant="ghost" onClick={onCancel}>Anuluj</Button>
+    <Button onClick={onSave}>Zapisz</Button>
+  </div>
+)
+
+/** Rozliczenie roku: podgląd, a po „Edytuj” pola z „Zapisz” i „Anuluj” (D-30). */
+function SettlementCard({ b, year, canEdit, onSave }) {
+  const [draft, setDraft] = useState(null)
+  const v = draft ?? b
+  const set = (patch) => setDraft((x) => ({ ...x, ...patch }))
+  const label = 'text-label uppercase text-muted-foreground'
+  return (
+    <Box title={`Rozliczenie ${year}`} aside={canEdit && !draft && <EditButton onClick={() => setDraft({ ...b })} />}>
+      {draft ? (
+        <>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
+            <label htmlFor="b-h1" className={label}>H1</label>
+            <Input id="b-h1" type="number" step="1000" value={v.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} />
+            <label htmlFor="b-h2" className={label}>H2</label>
+            <Input id="b-h2" type="number" step="1000" value={v.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} />
+            <label htmlFor="b-method" className={label}>Rozliczenie</label>
+            <SelectField id="b-method" placeholder="—" value={v.method} onChange={(x) => set({ method: x })} options={SETTLEMENT_METHODS} />
+            <label htmlFor="b-inv" className={label}>Faktura</label>
+            <SelectField id="b-inv" value={v.invoiceStatus} onChange={(x) => set({ invoiceStatus: x })} options={INVOICE_STATUSES} />
+            <label htmlFor="b-no" className={label}>Nr faktury</label>
+            <Input id="b-no" value={v.invoice} onChange={(e) => set({ invoice: e.target.value })} />
+            <span className={label}>Wyniki</span>
+            <span><SettledToggle label="Wyniki" checked={v.resultsSettled} onChange={(x) => set({ resultsSettled: x })} /></span>
+          </div>
+          <EditFooter onCancel={() => setDraft(null)} onSave={() => { onSave(draft); setDraft(null); toast('Zapisano rozliczenie') }} />
+        </>
+      ) : (
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
+          <dt className={label}>H1</dt><dd className="tabular-nums">{formatMoney(+b.h1 || 0)}</dd>
+          <dt className={label}>H2</dt><dd className="tabular-nums">{formatMoney(+b.h2 || 0)}</dd>
+          <dt className={label}>Rozliczenie</dt><dd>{b.method || '—'}</dd>
+          <dt className={label}>Faktura</dt><dd><InvoicePill status={b.invoiceStatus} /></dd>
+          <dt className={label}>Nr faktury</dt><dd>{b.invoice || <span className="text-muted-foreground">bez numeru</span>}</dd>
+          <dt className={label}>Wyniki</dt><dd><SettledToggle label="Wyniki" disabled checked={b.resultsSettled} onChange={() => {}} /></dd>
+        </dl>
+      )}
+    </Box>
+  )
+}
+
+/** Ustalenia i notatki: tekst, a po „Edytuj” pole z „Zapisz” i „Anuluj”. */
+function NotesCard({ terms, year, canEdit, onSave }) {
+  const [draft, setDraft] = useState(null)
+  return (
+    <Box title={`Ustalenia i notatki ${year}`} aside={canEdit && draft === null && <EditButton onClick={() => setDraft(terms ?? '')} />}>
+      {draft !== null ? (
+        <>
+          <Textarea aria-label="Ustalenia i notatki" autoFocus className="h-40" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <EditFooter onCancel={() => setDraft(null)} onSave={() => { onSave(draft); setDraft(null); toast('Zapisano notatki') }} />
+        </>
+      ) : (
+        <p className="whitespace-pre-wrap text-sm">{terms || <span className="text-muted-foreground">— brak ustaleń —</span>}</p>
+      )}
+    </Box>
   )
 }
 
@@ -145,33 +213,8 @@ export function BudgetsView({ year, producerId }) {
         </div>
 
         <div className="grid gap-6">
-          <Box title={`Rozliczenie ${year}`}>
-            <fieldset disabled={!canEdit} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
-              <label htmlFor="b-h1" className="text-label uppercase text-muted-foreground">H1</label>
-              <Input id="b-h1" type="number" step="1000" value={b.h1 || ''} onChange={(e) => set({ h1: +e.target.value || 0 })} />
-              <label htmlFor="b-h2" className="text-label uppercase text-muted-foreground">H2</label>
-              <Input id="b-h2" type="number" step="1000" value={b.h2 || ''} onChange={(e) => set({ h2: +e.target.value || 0 })} />
-              <label htmlFor="b-method" className="text-label uppercase text-muted-foreground">Rozliczenie</label>
-              <SelectField id="b-method" placeholder="—" value={b.method} onChange={(v) => set({ method: v })} options={SETTLEMENT_METHODS} />
-              <label htmlFor="b-inv" className="text-label uppercase text-muted-foreground">Faktura</label>
-              <SelectField id="b-inv" value={b.invoiceStatus} onChange={(v) => set({ invoiceStatus: v })} options={INVOICE_STATUSES} />
-              <label htmlFor="b-no" className="text-label uppercase text-muted-foreground">Nr faktury</label>
-              <Input id="b-no" value={b.invoice} onChange={(e) => set({ invoice: e.target.value })} />
-              <span className="text-label uppercase text-muted-foreground">Wyniki</span>
-              <span>
-                <SettledToggle label="Wyniki" disabled={!canEdit} checked={b.resultsSettled} onChange={(v) => set({ resultsSettled: v })} />
-              </span>
-            </fieldset>
-          </Box>
-          <Box title={`Ustalenia i notatki ${year}`}>
-            <Textarea
-              aria-label="Ustalenia i notatki"
-              disabled={!canEdit}
-              className="h-40"
-              value={b.terms}
-              onChange={(e) => set({ terms: e.target.value })}
-            />
-          </Box>
+          <SettlementCard key={`s-${p.id}-${year}`} b={b} year={year} canEdit={canEdit} onSave={set} />
+          <NotesCard key={`n-${p.id}-${year}`} terms={b.terms} year={year} canEdit={canEdit} onSave={(terms) => set({ terms })} />
         </div>
       </div>
 
