@@ -29,6 +29,7 @@ import { downloadXlsx, mediaPlanDocument } from '@/lib/mediaPlanExport'
 import { packageActions } from '@/lib/seed'
 import { addModel, badgeRequiredBy, deleteCampaign, duplicateCampaign, removePlacement, saveCampaign, useStore } from '@/lib/store'
 import { conditionsSentence } from '@/lib/text'
+import { guard, useUnsavedChanges } from '@/lib/unsaved'
 
 const FORMAT_OPTIONS = [{ value: '', label: '—' }, ...FORMATS.map((f) => ({ value: f.id, label: f.label }))]
 
@@ -230,6 +231,9 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +toda
   const formRef = useRef(null)
   const current = campaign && campaigns.find((c) => c.id === campaign.id)
   const saved = !!current
+  // Niezapisane zmiany w formularzu: pytanie przed zamknięciem panelu, zmianą zakładki albo roku (D-31).
+  const [blankSnapshot] = useState(() => JSON.stringify(d))
+  useUnsavedChanges(editing && JSON.stringify(d) !== (current ? JSON.stringify(current) : blankSnapshot))
   const reservations = saved ? placements.filter((p) => p.campaignId === campaign.id).sort((a, b) => (a.formatId === 'badge') - (b.formatId === 'badge')) : []
   const producer = producerById[d.producerId]
   const producerModels = models.filter((m) => m.producerId === d.producerId)
@@ -311,7 +315,7 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +toda
             {phase && <PhasePill phase={phase} />}
           </span>
         }
-        onClose={() => onClose()}
+        onClose={() => guard(() => onClose())}
         footer={
           <>
             <span className="mr-auto basis-full text-caption text-muted-foreground sm:basis-auto">

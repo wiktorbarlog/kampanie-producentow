@@ -15,6 +15,7 @@ import { useAuth } from '@/lib/auth'
 import { plannedCost, diffClass } from '@/lib/budget'
 import { activeProducers, producerById } from '@/lib/data'
 import { formatDate, formatMoney } from '@/lib/format'
+import { useUnsavedChanges } from '@/lib/unsaved'
 import { budgetOf, producerFootprint, removeProducer, restoreSnapshot, updateBudget, useStore } from '@/lib/store'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -68,6 +69,7 @@ const EditFooter = ({ onCancel, onSave }) => (
 /** Rozliczenie roku: podgląd, a po „Edytuj” pola z „Zapisz” i „Anuluj” (D-30). */
 function SettlementCard({ b, year, canEdit, onSave }) {
   const [draft, setDraft] = useState(null)
+  useUnsavedChanges(!!draft && ['h1', 'h2', 'method', 'invoiceStatus', 'invoice', 'resultsSettled'].some((k) => draft[k] !== b[k]))
   const v = draft ?? b
   const set = (patch) => setDraft((x) => ({ ...x, ...patch }))
   const label = 'text-label uppercase text-muted-foreground'
@@ -108,6 +110,7 @@ function SettlementCard({ b, year, canEdit, onSave }) {
 /** Ustalenia i notatki: tekst, a po „Edytuj” pole z „Zapisz” i „Anuluj”. */
 function NotesCard({ terms, year, canEdit, onSave }) {
   const [draft, setDraft] = useState(null)
+  useUnsavedChanges(draft !== null && draft !== (terms ?? ''))
   return (
     <Box title={`Ustalenia i notatki ${year}`} aside={canEdit && draft === null && <EditButton onClick={() => setDraft(terms ?? '')} />}>
       {draft !== null ? (

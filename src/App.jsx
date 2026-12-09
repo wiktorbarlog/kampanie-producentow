@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { todayIso } from '@/lib/format'
+import { cancelLeave, confirmLeave, guard, usePendingLeave } from '@/lib/unsaved'
 import { toast } from 'sonner'
 import { AppHeader } from '@/components/AppHeader'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -30,6 +31,7 @@ function Workspace() {
   const known = hash === 'producenci' ? 'budzety' : hash
   const route = NAV.some((n) => n.id === known) || HIDDEN_ROUTES.includes(known) ? known : NAV[0].id
   const [year, setYear] = useState(() => +todayIso().slice(0, 4))
+  const leaving = usePendingLeave()
   // Nowy widok lub inny producent zaczyna się od góry strony.
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -37,7 +39,7 @@ function Workspace() {
 
   return (
     <div className="min-h-dvh">
-      <AppHeader route={route} year={year} onYearChange={setYear} />
+      <AppHeader route={route} year={year} onYearChange={(y) => guard(() => setYear(y))} />
       {!canEdit && (
         <p role="status" className="border-b border-border bg-muted px-4 py-2 text-center text-sm">
           Masz dostęp tylko do podglądu. Edytować mogą osoby z rolą Edycja.
@@ -59,6 +61,11 @@ function Workspace() {
           </button>
         )}
       </footer>
+      {leaving && (
+        <ConfirmDialog title="Wyjść bez zapisu?" confirmLabel="Wyjdź bez zapisu" onCancel={cancelLeave} onConfirm={confirmLeave}>
+          Masz niezapisane zmiany. Jeśli wyjdziesz, zostaną utracone. Kliknij „Anuluj”, żeby wrócić i zapisać.
+        </ConfirmDialog>
+      )}
       {confirmReset && (
         <ConfirmDialog
           title="Przywrócić dane demo?"

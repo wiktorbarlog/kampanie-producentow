@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { PencilIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { InvoicePill } from '@/components/Pills'
@@ -19,6 +19,7 @@ import { diffClass, plannedCost } from '@/lib/budget'
 import { activeProducers, producerById } from '@/lib/data'
 import { formatMoney } from '@/lib/format'
 import { budgetOf, updateBudget, useStore } from '@/lib/store'
+import { useUnsavedChanges } from '@/lib/unsaved'
 
 // Pole w komórce: bez ramki do najechania, żeby tabela była czytelna.
 // Pole w komórce (components.md §2.2): przezroczyste, tło field dopiero po najechaniu. Tekst w linii z nagłówkiem kolumny.
@@ -50,14 +51,9 @@ export function SettlementsView({ year }) {
     toast(changed.length ? `Zapisano zmiany (${countLabel(changed.length)})` : 'Bez zmian')
     cancel()
   }
-  // Niezapisane zmiany: przeglądarka pyta przed zamknięciem lub odświeżeniem karty.
+  // Niezapisane zmiany: pytanie przed zmianą zakładki, roku albo zamknięciem karty.
   const dirty = changed.length > 0
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (e) => e.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
+  useUnsavedChanges(dirty)
   const rows = activeProducers(producers)
     .map((p) => {
       const b = draft?.[p.id] ?? budgetOf(budgets, p.id, year)
