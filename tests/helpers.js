@@ -42,8 +42,10 @@ export async function createPlan(page, { producer = 'Ondrix', name = 'Ondrix –
   await editor.locator('#mp-name').fill(name)
   await editor.getByRole('button', { name: 'Zapisz', exact: true }).click()
   // Po zapisie edytor otwiera się ponownie na zapisanym planie (tytuł = nazwa kampanii).
+  // Zapisany plan otwiera się w podsumowaniu; „Edytuj” przełącza na formularz (D-29).
   const saved = page.getByRole('dialog', { name: new RegExp(`^${name}`) })
-  await expect(saved).toBeVisible()
+  await expect(saved.getByText('Warunek dla klienta')).toBeVisible()
+  await saved.getByRole('button', { name: 'Edytuj' }).click()
   return saved
 }
 

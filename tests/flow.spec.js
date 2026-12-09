@@ -42,8 +42,10 @@ for (const [name, viewport] of [['1440 px', { width: 1440, height: 900 }], ['375
       await editor.getByLabel('Rozmiar od (cale)').fill('17')
       await expect(editor.getByRole('paragraph').filter({ hasText: /^Podgląd/i })).toHaveText(/Kup komplet \(4 szt\.\) produktów zimowych lub całorocznych marki Ondrix w rozmiarze 17″ i większym\.$/)
       await editor.getByRole('button', { name: 'Zapisz', exact: true }).click()
+      // Zapisany plan otwiera się w podsumowaniu z warunkiem dla klienta; „Edytuj” wraca do formularza.
       editor = page.getByRole('dialog', { name: /^Ondrix – zima/ })
-      await expect(editor).toBeVisible()
+      await expect(editor.getByText('Kup komplet (4 szt.) produktów zimowych lub całorocznych marki Ondrix w rozmiarze 17″ i większym.')).toBeVisible()
+      await editor.getByRole('button', { name: 'Edytuj' }).click()
 
       // 4. Branding z media planu → automatyczne oznaczenie.
       await editor.getByRole('button', { name: '+ Zarezerwuj format' }).click()
@@ -79,6 +81,7 @@ for (const [name, viewport] of [['1440 px', { width: 1440, height: 900 }], ['375
       // 7. TOP 3 · Premium · Zimowe: zajęta pozycja 1 → ostrzeżenie → zapis → pad „Kolizja”.
       await go(page, 'media-plany')
       await page.getByRole('button', { name: 'Otwórz media plan: Ondrix – zima' }).click()
+      await editor.getByRole('button', { name: 'Edytuj' }).click()
       await editor.getByRole('button', { name: '+ Zarezerwuj format' }).click()
       dialog = page.getByRole('dialog', { name: 'Zarezerwuj format' })
       await choose(page, dialog, 'Branding', 'TOP 3')
@@ -99,6 +102,7 @@ for (const [name, viewport] of [['1440 px', { width: 1440, height: 900 }], ['375
       const today = new Date()
       const end = new Date(today.getFullYear() + (+mm < today.getMonth() + 1 ? 1 : 0), +mm - 1, +dd)
       await entry.getByRole('button', { name: 'Ondrix' }).click()
+      await page.getByRole('dialog').first().getByRole('button', { name: 'Edytuj' }).click()
       await formats(page.getByRole('dialog').first()).getByRole('button', { name: /^TOP 3/ }).click()
       dialog = page.getByRole('dialog', { name: /^TOP 3/ })
       await pickDate(page, dialog.getByText('Od').locator('..').getByRole('button'), new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1))

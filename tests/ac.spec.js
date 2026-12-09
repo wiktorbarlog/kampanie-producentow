@@ -88,6 +88,7 @@ test('AC-5: zajęta pozycja daje ostrzeżenie, kolizję na liście, a zmiana dat
   const start = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1)
   await entry.getByRole('button', { name: 'Ondrix' }).click()
   const plan = page.getByRole('dialog').first()
+  await plan.getByRole('button', { name: 'Edytuj' }).click()
   await plan.locator('section').filter({ has: page.getByRole('heading', { name: 'Formaty na stronie' }) }).getByRole('button', { name: /^TOP 3/ }).click()
   dialog = page.getByRole('dialog', { name: /^TOP 3/ })
   await pickDate(page, dialog.getByText('Od').locator('..').getByRole('button'), start)
@@ -198,6 +199,8 @@ test('AC-12: złe dane, konto Podgląd bez zapisu, wylogowanie', async ({ page }
   await go(page, 'media-plany')
   await expect(page.getByRole('button', { name: 'Nowy media plan' })).toHaveCount(0)
   await page.getByRole('button', { name: /^Otwórz media plan/ }).first().click()
+  await expect(page.getByRole('dialog').getByText('Warunek dla klienta')).toBeVisible()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Edytuj' })).toHaveCount(0)
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Zapisz', exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
 

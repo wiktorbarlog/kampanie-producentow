@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { DownloadIcon, XIcon } from 'lucide-react'
+import { DownloadIcon, PencilIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { CreatableCombobox } from '@/components/CreatableCombobox'
@@ -16,6 +16,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, PromotionTag } from '@/components/ui-lofi'
+import { ProducerChip } from '@/components/ProducerChip'
 import { SEASON_ICONS } from '@/components/Icons'
 import {
   ACTION_CATEGORIES, ACTION_FORMAT, ACTIONS, CAMPAIGN_STATUSES, EXTERNAL_TYPES, FORMATS, PACKAGE_NAMES, PACKAGES,
@@ -23,7 +24,7 @@ import {
 } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
 import { phaseOf, placementLabel, producerById } from '@/lib/data'
-import { addDays, formatDate, formatShortDate, todayIso } from '@/lib/format'
+import { addDays, formatDate, formatMoney, formatShortDate, todayIso } from '@/lib/format'
 import { downloadXlsx, mediaPlanDocument } from '@/lib/mediaPlanExport'
 import { packageActions } from '@/lib/seed'
 import { addModel, badgeRequiredBy, deleteCampaign, duplicateCampaign, removePlacement, saveCampaign, useStore } from '@/lib/store'
@@ -127,6 +128,95 @@ function validate(d) {
   return e
 }
 
+/** Podsumowanie kampanii (pierwszy widok po otwarciu): najważniejsze informacje bez pól formularza. */
+function Summary({ d, doc, reservations }) {
+  const facts = [
+    ['Termin', `${formatDate(d.start)} – ${formatDate(d.end)}`],
+    ['Koszt', d.cost == null ? 'nieznany' : formatMoney(d.cost)],
+    ['Pakiet', d.package || '—'],
+    ['Data media planu', d.planDate ? formatDate(d.planDate) : '—'],
+    ...(d.tireModel ? [['Zakres produktów', d.tireModel]] : []),
+    ...(d.costNote ? [['Uwagi do kosztu', d.costNote]] : []),
+  ]
+  const [, ...details] = doc.sections
+  return (
+    <div className="grid gap-6">
+      <section className="grid gap-4 rounded-xl bg-card p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <ProducerChip id={d.producerId} />
+          {d.coProducerIds?.map((id) => <ProducerChip key={id} id={id} />)}
+          <PromotionTag promotion={d.promotion} />
+        </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+          {facts.map(([k, v]) => (
+            <div key={k} className="grid gap-0.5">
+              <dt className="text-label text-muted-foreground uppercase">{k}</dt>
+              <dd className="text-sm font-medium tabular-nums">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="rounded-lg bg-background p-4 text-sm">
+          <span className="mb-1 block text-label text-muted-foreground uppercase">Warunek dla klienta</span>
+          {doc.sections[2].rows[0][1]}
+        </p>
+      </section>
+
+      {details.map((s) => (
+        <section key={s.title} className="grid gap-2">
+          <h3 className="text-h3">{s.title}</h3>
+          <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[12rem_minmax(0,1fr)]">
+            {s.rows.filter(([k]) => k !== 'Warunek').map(([k, v]) => [
+              <dt key={`${k}-k`} className="text-muted-foreground">{k}</dt>,
+              <dd key={`${k}-v`} className="mb-1.5 break-words sm:mb-0">{v}</dd>,
+            ])}
+          </dl>
+        </section>
+      ))}
+
+      <section className="grid gap-2">
+        <h3 className="text-h3">Działania ({doc.actions.rows.length})</h3>
+        {doc.actions.rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Brak działań.</p>
+        ) : (
+          <ol className="grid gap-1.5 text-sm">
+            {d.actions.map((a, i) => (
+              <li key={i} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-lg bg-card px-[15px] py-2.5">
+                <span className="font-medium">{a.action || '—'}</span>
+                {a.category && <span className="text-muted-foreground">{a.category}</span>}
+                {a.formatId && <span className="text-muted-foreground">· {FORMATS.find((f) => f.id === a.formatId)?.label}</span>}
+                {a.info && <span className="w-full text-caption text-muted-foreground">{a.info}</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <section className="grid gap-2">
+        <h3 className="text-h3">Formaty na stronie</h3>
+        {reservations.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Brak rezerwacji.</p>
+        ) : (
+          <ul className="grid gap-1.5 text-sm">
+            {reservations.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-x-3 rounded-lg bg-card px-[15px] py-2.5">
+                <span className="mr-auto">{p.formatId === 'badge' ? 'Oznaczenie' : placementLabel(p)}{p.position == null && p.formatId !== 'badge' && <span className="text-muted-foreground"> · do rozmieszczenia</span>}</span>
+                <span className="font-mono text-num text-muted-foreground">{formatShortDate(p.start)}–{formatShortDate(p.end)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {d.usage?.length > 0 && (
+        <section className="grid gap-2">
+          <h3 className="text-h3">Sell-out</h3>
+          {d.usage.map((u) => <UsageMeter key={u.label} {...u} />)}
+        </section>
+      )}
+    </div>
+  )
+}
+
 /** Edytor media planu w panelu bocznym (kompendium §10). Otwiera się nad bieżącym widokiem. */
 export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +todayIso().slice(0, 4), onClose }) {
   const { canEdit, user } = useAuth()
@@ -135,8 +225,11 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +toda
   const [errors, setErrors] = useState({})
   const [reservation, setReservation] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // Istniejąca kampania otwiera się w podsumowaniu, nowa od razu w edycji (D-29).
+  const [editing, setEditing] = useState(!campaign)
   const formRef = useRef(null)
-  const saved = campaign && campaigns.some((c) => c.id === campaign.id)
+  const current = campaign && campaigns.find((c) => c.id === campaign.id)
+  const saved = !!current
   const reservations = saved ? placements.filter((p) => p.campaignId === campaign.id).sort((a, b) => (a.formatId === 'badge') - (b.formatId === 'badge')) : []
   const producer = producerById[d.producerId]
   const producerModels = models.filter((m) => m.producerId === d.producerId)
@@ -172,8 +265,9 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +toda
     }
     const c = saveCampaign({ ...d, name: d.name.trim(), year: +d.start.slice(0, 4) || d.year }, user.name)
     toast('Zapisano media plan')
-    if (!campaign) onClose(c)
-    else onClose()
+    if (!campaign) return onClose(c)
+    setD(structuredClone(c))
+    setEditing(false)
   }
 
   const duplicate = () => {
@@ -190,7 +284,21 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +toda
 
   const promo = d.promotion
   const t = promo.type
-  const phase = campaign ? phaseOf(d) : ''
+  const phase = current ? phaseOf(current) : ''
+  const cancelEdit = () => {
+    setD(structuredClone(current))
+    setErrors({})
+    setEditing(false)
+  }
+  const download = (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="outline" />}><DownloadIcon />Pobierz</DropdownMenuTrigger>
+      <DropdownMenuContent align="end" side="top" className="w-48">
+        <DropdownMenuItem onClick={downloadExcel}>Excel (.xlsx)</DropdownMenuItem>
+        <DropdownMenuItem onClick={downloadPdf}>PDF</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
 
   return (
     <>
@@ -198,8 +306,8 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +toda
         open
         title={
           <span className="flex flex-wrap items-center gap-2">
-            {campaign ? campaign.name : 'Nowy media plan'}
-            {campaign && <StatusPill status={campaign.status} />}
+            {current ? current.name : 'Nowy media plan'}
+            {current && <StatusPill status={current.status} />}
             {phase && <PhasePill phase={phase} />}
           </span>
         }
@@ -207,21 +315,28 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +toda
         footer={
           <>
             <span className="mr-auto basis-full text-caption text-muted-foreground sm:basis-auto">
-              {campaign?.updatedAt ? `Ostatnia zmiana: ${formatDate(campaign.updatedAt.slice(0, 10))}, ${campaign.updatedBy}` : campaign ? 'Dane demonstracyjne' : 'Nowy media plan'}
+              {current?.updatedAt ? `Ostatnia zmiana: ${formatDate(current.updatedAt.slice(0, 10))}, ${current.updatedBy}` : current ? 'Dane demonstracyjne' : 'Nowy media plan'}
             </span>
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" />}><DownloadIcon />Pobierz</DropdownMenuTrigger>
-              <DropdownMenuContent align="end" side="top" className="w-48">
-                <DropdownMenuItem onClick={downloadExcel}>Excel (.xlsx)</DropdownMenuItem>
-                <DropdownMenuItem onClick={downloadPdf}>PDF</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            {canEdit && saved && <Button variant="outline" onClick={duplicate}>Duplikuj do {d.year + 1}</Button>}
-            {canEdit && saved && <Button variant="destructive" onClick={() => setConfirmDelete(true)}>Usuń</Button>}
-            {canEdit && <Button onClick={save}>Zapisz</Button>}
+            {!editing ? (
+              <>
+                {download}
+                {canEdit && <Button onClick={() => setEditing(true)}><PencilIcon />Edytuj</Button>}
+              </>
+            ) : (
+              <>
+                {saved && <Button variant="ghost" onClick={cancelEdit}>Anuluj</Button>}
+                {download}
+                {canEdit && saved && <Button variant="outline" onClick={duplicate}>Duplikuj do {d.year + 1}</Button>}
+                {canEdit && saved && <Button variant="destructive" onClick={() => setConfirmDelete(true)}>Usuń</Button>}
+                {canEdit && <Button onClick={save}>Zapisz</Button>}
+              </>
+            )}
           </>
         }
       >
+        {!editing ? (
+          <Summary d={d} doc={doc} reservations={reservations} />
+        ) : (
         <form ref={formRef} noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
           <fieldset disabled={!canEdit} className="contents">
             <Section title="Dane podstawowe">
@@ -438,6 +553,7 @@ export function MediaPlanEditor({ campaign, defaultProducerId = '', year = +toda
             </Section>
           </fieldset>
         </form>
+        )}
       </Drawer>
       <MediaPlanPrint doc={doc} />
       {reservation && <ReservationDialog initial={reservation.initial} lock={{ campaign: true }} onClose={() => setReservation(null)} />}

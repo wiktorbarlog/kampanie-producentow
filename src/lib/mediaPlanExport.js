@@ -52,7 +52,7 @@ export function mediaPlanDocument({ d, reservations = [], sentence, models = [] 
     ['Zakres', c.scope === 'models' ? `Wybrane modele: ${pickedModels.join(', ') || '—'}` : 'Wszystkie produkty marki'],
     ['Sezony', c.seasons?.length ? c.seasons.join(', ') : 'bez ograniczenia'],
     ['Minimalna liczba sztuk', String(c.minQty ?? 1)],
-    ...(c.minSize || c.maxSize ? [['Rozmiar (cale)', `${c.minSize || '…'}–${c.maxSize || '…'}`]] : []),
+    ...(c.minSize || c.maxSize ? [['Rozmiar', c.minSize && c.maxSize ? `${c.minSize}–${c.maxSize}″` : c.minSize ? `od ${c.minSize}″` : `do ${c.maxSize}″`]] : []),
     ...(c.other ? [['Inne warunki', c.other]] : []),
   ]
   return {
