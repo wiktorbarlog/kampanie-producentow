@@ -7,6 +7,7 @@ import { Segmented } from '@/components/Segmented'
 import { SlotDialog } from '@/components/SlotDialog'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/DatePicker'
+import { SEASON_ICONS } from '@/components/Icons'
 import { Box, PageTitle } from '@/components/ui-lofi'
 import { FORMATS, HALVES, TOP3_CLASSES, TOP3_SEASONS } from '@/config/variant'
 import { useAuth } from '@/lib/auth'
@@ -21,6 +22,17 @@ function Section({ title, count, capacity, children }) {
     <Box title={title} aside={<span className="font-mono text-num text-muted-foreground">{count}/{capacity}{count >= capacity ? ' · brak wolnych pozycji' : ''}</span>}>
       <SlotGrid>{children}</SlotGrid>
     </Box>
+  )
+}
+
+/** Sezon z ikoną: słońce, śnieżynka albo pół na pół (całoroczne). */
+function SeasonLabel({ season }) {
+  const Icon = SEASON_ICONS[season]
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {Icon && <Icon size={16} />}
+      {season}
+    </span>
   )
 }
 
@@ -112,7 +124,9 @@ export function HomepageView() {
               <tbody>
                 {TOP3_SEASONS.map((season) => (
                   <tr key={season}>
-                    <th className="text-left align-top font-medium">{season}</th>
+                    <th className="text-left align-top font-medium">
+                      <SeasonLabel season={season} />
+                    </th>
                     {TOP3_CLASSES.map((cls) => (
                       <td key={cls} className="align-top">
                         <div className="mb-1 font-mono text-num text-muted-foreground">{occupied('top3', { top3Class: cls, top3Season: season })}/3</div>
@@ -130,7 +144,7 @@ export function HomepageView() {
           </div>
           <div className="grid gap-3 md:hidden">
             <Segmented label="Klasa" options={TOP3_CLASSES.map((v) => ({ value: v, label: v }))} value={top3Class} onChange={setTop3Class} />
-            <Segmented label="Sezon" options={TOP3_SEASONS.map((v) => ({ value: v, label: v }))} value={top3Season} onChange={setTop3Season} />
+            <Segmented label="Sezon" options={TOP3_SEASONS.map((v) => ({ value: v, label: <SeasonLabel season={v} /> }))} value={top3Season} onChange={setTop3Season} />
             <div className="font-mono text-num text-muted-foreground">{occupied('top3', { top3Class, top3Season })}/3</div>
             <div className="grid gap-3">
               {[1, 2, 3].map((pos) => (
