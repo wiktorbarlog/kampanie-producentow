@@ -96,7 +96,7 @@ export function SettlementsView({ year }) {
           Tryb edycji: zmiany zapiszą się dopiero po kliknięciu „Zapisz”.
         </p>
       )}
-      <div className="rounded-lg border border-border">
+      <div className="overflow-hidden rounded-lg border border-border">
         <Table className="min-w-280 table-fixed">
           {/* Stałe szerokości: tabela mieści się w 1440 px, a warunki dostają resztę miejsca. */}
           <colgroup>
