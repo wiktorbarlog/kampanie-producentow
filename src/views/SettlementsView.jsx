@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PencilIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { InvoicePill } from '@/components/Pills'
@@ -28,6 +28,8 @@ const cellInput = 'h-8 bg-transparent pr-2 pl-2 hover:bg-field focus-visible:bg-
  * Rozliczenia: umowy wszystkich producentów, sposób rozliczenia, faktury i wyniki.
  * Domyślnie tylko do odczytu; „Edytuj” włącza pola w całej tabeli, „Zapisz” zapisuje wszystkie zmiany naraz (D-30).
  */
+const countLabel = (n) => `${n} ${n === 1 ? 'producent' : 'producentów'}`
+
 export function SettlementsView({ year }) {
   const { canEdit } = useAuth()
   const { budgets, producers, campaigns } = useStore()
@@ -37,17 +39,25 @@ export function SettlementsView({ year }) {
   const editing = draft !== null
   const startEdit = () => setDraft(Object.fromEntries(activeProducers(producers).map((p) => [p.id, { ...budgetOf(budgets, p.id, year) }])))
   const cancel = () => { setDraft(null); setOpenTerms(null) }
+  const KEYS = ['h1', 'h2', 'method', 'invoiceStatus', 'invoice', 'resultsSettled', 'terms']
+  const patchOf = (id, b) => {
+    const before = budgetOf(budgets, id, year)
+    return Object.fromEntries(KEYS.filter((k) => b[k] !== before[k]).map((k) => [k, b[k]]))
+  }
+  const changed = editing ? Object.entries(draft).filter(([id, b]) => Object.keys(patchOf(id, b)).length) : []
   const save = () => {
-    const keys = ['h1', 'h2', 'method', 'invoiceStatus', 'invoice', 'resultsSettled', 'terms']
-    let changed = 0
-    Object.entries(draft).forEach(([id, b]) => {
-      const before = budgetOf(budgets, id, year)
-      const patch = Object.fromEntries(keys.filter((k) => b[k] !== before[k]).map((k) => [k, b[k]]))
-      if (Object.keys(patch).length) { updateBudget(id, year, patch); changed++ }
-    })
-    toast(changed ? `Zapisano zmiany (${changed} ${changed === 1 ? 'producent' : 'producentów'})` : 'Bez zmian')
+    changed.forEach(([id, b]) => updateBudget(id, year, patchOf(id, b)))
+    toast(changed.length ? `Zapisano zmiany (${countLabel(changed.length)})` : 'Bez zmian')
     cancel()
   }
+  // Niezapisane zmiany: przeglądarka pyta przed zamknięciem lub odświeżeniem karty.
+  const dirty = changed.length > 0
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
   const rows = activeProducers(producers)
     .map((p) => {
       const b = draft?.[p.id] ?? budgetOf(budgets, p.id, year)
@@ -91,11 +101,6 @@ export function SettlementsView({ year }) {
           { label: 'Bez faktury', value: formatMoney(noInvoice.reduce((s, r) => s + r.contract, 0)), note: 'status „brak” lub „do wystawienia”' },
         ]}
       />
-      {editing && (
-        <p role="status" className="mb-3 rounded-lg bg-invoice-pending px-[15px] py-2.5 text-sm text-invoice-pending-foreground">
-          Tryb edycji: zmiany zapiszą się dopiero po kliknięciu „Zapisz”.
-        </p>
-      )}
       <div className="overflow-hidden rounded-lg border border-border">
         <Table className="min-w-280 table-fixed">
           {/* Stałe szerokości: tabela mieści się w 1440 px, a warunki dostają resztę miejsca. */}
@@ -206,6 +211,18 @@ export function SettlementsView({ year }) {
           </TableFooter>
         </Table>
       </div>
+      {editing && (
+        // Pasek akcji przyklejony do dołu ekranu: „Zapisz” jest zawsze pod ręką, także na końcu długiej tabeli (D-31).
+        <div role="region" aria-label="Zapis zmian" className="sticky bottom-4 z-30 mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-foreground px-5 py-3 text-background shadow-lg">
+          <span className="mr-auto text-sm">
+            <strong className="font-medium">Tryb edycji</strong>
+            {' · '}
+            {dirty ? `niezapisane zmiany: ${countLabel(changed.length)}` : 'brak zmian'}
+          </span>
+          <Button variant="ghost" className="text-background hover:bg-background/15 hover:text-background" onClick={cancel}>Anuluj</Button>
+          <Button variant="secondary" onClick={save}>Zapisz</Button>
+        </div>
+      )}
       <AddProducerDrawer open={adding} year={year} onClose={() => setAdding(false)} />
     </>
   )
